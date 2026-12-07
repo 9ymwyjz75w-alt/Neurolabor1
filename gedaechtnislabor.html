@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GedächtnisLabor: Lernen und Gedächtnis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bitter:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: klare Lernwerkstatt, sachlich wie eine Klinikakte, freundlich für Kl. 9
+   IDEA: Fallakte „Torwart Leon“ – die Schüler lösen einen neurologischen Fall
+   PICTURE: große, antippbare Gehirn-Schnitte (Schichten, Längsschnitt, Großhirnlappen)
+   COLOUR and TYPE: Weiß, Tinte, Hirnrosa als Leitfarbe, Preußischblau, Koralle als Akzent; Bitter + Atkinson Hyperlegible
+   LAYOUT: Kopf mit Stationsleiste, Teamleiste, je Station Bild links/Text rechts, unten Weiter */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#12141b);--ink:light-dark(#141821,#eef0f5);--mut:light-dark(#5b6272,#a7adbb);
+--card:light-dark(#ffffff,#1b1e28);--page:light-dark(#e6f0f2,#0d1417);--line:light-dark(#e2dde3,#2c3040);
+--pink:light-dark(#e8879a,#d9778b);--pinkL:light-dark(#fbe3e8,#3a2229);
+--blue:light-dark(#0e7480,#5cc3cc);--blueL:light-dark(#e1f2f3,#14292c);
+--cor:light-dark(#d94f30,#ff7a5c);--ok:light-dark(#1d7a45,#5cd08f);--okL:light-dark(#e2f4ea,#15301f);
+--bad:light-dark(#b3261e,#ff8a80);--badL:light-dark(#fbe5e3,#3a1a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:17px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bitter,Georgia,serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(28px,4.4vw,44px)}h2{font-size:clamp(24px,3.2vw,34px)}h3{font-size:20px}
+p{margin:.4em 0 .8em}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:8px 16px;background:var(--blue);color:#fff;font-weight:700}
+button.sec{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+input,select,textarea{font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);width:100%}
+textarea{min-height:96px;resize:vertical}
+
+.kick{font-size:14px;color:var(--mut);font-weight:700}
+.hd{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:flex-end;justify-content:space-between}.hd h1{margin:0}.pts{font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pts #rank{font-weight:700;color:var(--blue)}.pts button{min-height:38px;padding:4px 12px;font-size:14px}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(5vw,16px) 40px}
+section{display:none}section.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border-radius:16px;padding:18px 20px;margin:0 0 16px}
+.merke{background:var(--blueL);border-radius:16px;padding:16px 20px;margin:16px 0}
+.merke h3{color:var(--blue)}
+.task{border:2px solid var(--pink);border-radius:16px;padding:16px 20px;margin:18px 0}
+.task h3{color:var(--cor)}
+.fig{position:relative;background:var(--card);border-radius:18px;padding:10px}
+.fig svg{display:block;width:100%;height:auto}
+.fig.xr{background:#06142b;padding:0;overflow:hidden}
+.reg{cursor:pointer;transition:filter .2s,opacity .2s;stroke:var(--bg);stroke-width:2}
+.reg:hover{filter:brightness(1.08)}
+.reg.sel{stroke:var(--ink);stroke-width:3.5;filter:brightness(1.1) drop-shadow(0 0 4px rgba(0,0,0,.25))}
+.reg.okk{fill-opacity:.82}
+.lt{font-size:15px}.lb.hl text{fill:var(--cor);font-weight:700}
+.lb text{paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.reg.pia{fill:none!important}
+svg text{font-family:"Atkinson Hyperlegible",sans-serif;fill:var(--ink);font-size:13px;pointer-events:none}
+.info{min-height:150px}
+.info .tag{display:inline-block;background:var(--blue);color:#fff;border-radius:99px;padding:2px 12px;font-size:14px;font-weight:700;margin-bottom:6px}
+.chips[hidden]{display:none}.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips button{background:var(--bg);color:var(--ink);border:1.5px solid var(--line);font-weight:400}
+.chips button.on{background:var(--ink);color:var(--bg)}
+.chips button.ok{background:var(--okL);border-color:var(--ok);color:var(--ink)}
+.chips button:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.seg button{border-radius:0;background:transparent;color:var(--ink);font-weight:700}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.fb{font-weight:700;margin:8px 0}.fb.ok{color:var(--ok)}.fb.bad{color:var(--bad)}
+.row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:8px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+.row.ok select{border-color:var(--ok);background:var(--okL)}.row.bad select{border-color:var(--bad);background:var(--badL)}
+.story{list-style:none;padding:0;margin:0}
+.story li{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.story .t{font-family:Bitter,serif;font-weight:700;color:var(--cor);white-space:nowrap}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:28px;flex-wrap:wrap}
+.q{padding:14px 0;border-bottom:1px solid var(--line)}
+.q .opts{display:grid;gap:6px;margin-top:8px}
+.q label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer}
+.q label input{width:auto;margin-top:4px}
+.q label.ok{border-color:var(--ok);background:var(--okL)}.q label.bad{border-color:var(--bad);background:var(--badL)}
+.score{font-family:Bitter,serif;font-size:clamp(34px,6vw,52px);font-weight:700;color:var(--blue)}
+.teambar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);font-size:15px;background:var(--bg)}
+.teambar b{font-weight:700}.teambar .sp{flex:1}
+.teambar button{min-height:38px;padding:4px 12px;font-size:14px}
+.info-t{background:var(--bg);border:1.5px solid var(--line);border-left:6px solid var(--blue);border-radius:14px;padding:16px 20px;margin:0 0 20px}
+.info-t h3{color:var(--blue);margin-bottom:6px}.info-t h4{font-size:17px;margin:12px 0 2px}
+.info-t p{margin:.3em 0 .6em}.info-t .lbl{display:inline-block;background:var(--blue);color:#fff;border-radius:8px;padding:1px 10px;font-size:13px;font-weight:700;margin-bottom:6px}
+.info-t table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}.info-t th,.info-t td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}.info-t th{background:var(--blueL)}
+.chips[hidden]{display:none}.chips button.bad{background:var(--badL);border-color:var(--bad);color:var(--bad)}
+table.cmp{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0}table.cmp th,table.cmp td{border:1px solid var(--line);padding:6px 10px;text-align:left}table.cmp th{background:var(--card)}
+.sprico{width:44px;height:44px;flex:none}.sprh{display:flex;align-items:center;gap:12px;margin-bottom:4px}.sprh h3{margin:0}
+.film{border:2px solid var(--blue);border-radius:16px;padding:16px 20px;margin:20px 0;background:var(--blueL)}
+.film h3{color:var(--blue);margin-bottom:4px}.film .meta{font-size:14px;color:var(--mut);margin-bottom:8px}
+.film a.go{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:10px 18px;min-height:44px}
+.film ol{padding-left:22px;margin:10px 0 0}.film li{margin:10px 0}.film textarea{min-height:64px;margin-top:6px}
+
+header{background:var(--bg);border-bottom:1px solid var(--line);padding:14px max(5vw,16px) 0;position:sticky;top:0;z-index:5}
+.hrow{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:40px;height:40px;flex:none}
+.bname{font-family:Bitter,Georgia,serif;font-weight:700;font-size:24px;line-height:1.1}.bsub{font-size:14px;color:var(--mut)}
+.pts{font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pts #rank{font-weight:700;color:var(--blue)}.pts .sep{color:var(--mut)}
+.pts button{min-height:38px;padding:4px 14px;font-size:14px}
+nav.steps{display:flex;gap:2px;overflow-x:auto;margin:12px 0 0;scrollbar-width:none}
+nav.steps button{flex:none;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--mut);font-weight:700;font-size:15px;padding:10px 12px;white-space:nowrap;min-height:44px}
+nav.steps button .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid currentColor;font-size:12px;margin-right:6px}
+nav.steps button.on{color:var(--blue);border-bottom-color:var(--blue)}
+nav.steps button.dn .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.shead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin:0 0 18px}.shead h2{margin:0}
+.subnav{display:flex;flex-wrap:wrap;gap:6px}
+.subnav button{background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-weight:700;font-size:14px;padding:6px 14px;min-height:40px}
+.subnav button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.sub{display:none}.sub.on{display:block}
+.modal{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 50%,transparent);display:grid;place-items:center;padding:16px;z-index:20}
+.modal[hidden]{display:none}.mbox{position:relative;background:var(--bg);border-radius:18px;padding:24px 26px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.mbox .x{position:absolute;top:12px;right:12px;min-height:38px;padding:4px 12px}.mbox ul{padding-left:20px}.mbox li{margin:6px 0}
+.v3d{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.v3d button{min-height:38px;padding:4px 12px;font-size:14px}
+.fbsum{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 24px;align-items:center;background:var(--card);border-radius:16px;padding:18px 20px;margin-bottom:18px}
+.fbsum .big{font-family:Bitter,serif;font-size:clamp(36px,6vw,54px);font-weight:700;color:var(--blue);line-height:1}
+.fbrow{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:6px 16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.fbrow h4{margin:0;font-size:17px}.fbrow p{margin:2px 0 0;font-size:15px;color:var(--mut)}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:6px}
+.fbrow .pc{font-weight:700;text-align:right;font-size:15px}
+.fbrow button{min-height:36px;padding:4px 12px;font-size:14px;margin-top:6px}
+.fbcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:18px 0}
+.fbcols .card ul{margin:6px 0 0;padding-left:20px}.fbcols .card li{margin:4px 0}
+.wrong{border-left:4px solid var(--bad);padding:8px 12px;margin:8px 0;background:var(--badL);border-radius:8px;font-size:15px}
+@media(max-width:600px){.fbrow{grid-template-columns:minmax(0,1fr)}}
+.card,.info-t,.task,.film,.fig,.merke{box-shadow:0 1px 3px rgba(14,60,70,.08)}
+.task{background:var(--bg)}.teambar{background:light-dark(#f7fbfc,#121b1f)!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(1200px 600px at 100% 0%,light-dark(#d6eaee,#10242a),transparent 60%),radial-gradient(900px 500px at 0% 100%,light-dark(#e3eef6,#0f1b26),transparent 60%)}
+.login{position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 55%,transparent);display:grid;place-items:center;padding:16px;z-index:9;overflow:auto}
+.login[hidden]{display:none}
+.lbox{background:var(--bg);border-radius:20px;padding:24px;max-width:460px;width:100%;display:grid;gap:12px}
+.lbox label span{font-weight:700;font-size:15px}.req{color:var(--cor)}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.small{font-size:14px;color:var(--mut)}
+@media(prefers-reduced-motion:no-preference){section.on{animation:fade .35s ease}@keyframes fade{from{opacity:0;transform:translateY(6px)}}}
+</style>
+<style>
+/* Einheit 3: gleiche Bauweise wie NeuroLabor, Leitfarbe Violett */
+:root{--blue:light-dark(#5b4bb0,#a99cf0);--blueL:light-dark(#ece9fa,#211d36);--page:light-dark(#ebeaf5,#121019)}
+.bigbox{font:700 clamp(40px,8vw,72px)/1.1 Bitter,Georgia,serif;letter-spacing:.08em;text-align:center;padding:26px 10px;border-radius:16px;background:var(--blueL);color:var(--blue);min-height:130px;display:flex;align-items:center;justify-content:center}
+.wordgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:8px 0}
+.wordgrid span{background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center;font-weight:700}
+.cat{border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg)}.cat b{display:block;color:var(--blue);margin-bottom:4px}
+.cmpbar{display:grid;grid-template-columns:120px 1fr 60px;gap:10px;align-items:center;margin:6px 0}.cmpbar .bar{height:14px}
+.mod g.box{cursor:pointer}.mod g.box:hover rect{stroke-width:3}
+</style>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#0e7480"><link rel="apple-touch-icon" href="/icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Bio 9 Gehirn">
+</head>
+<body>
+<div class="login" id="login" hidden>
+  <form class="lbox" id="lform" autocomplete="off">
+    <div class="kick">Biologie · Klasse 9 · Einheit 3 · Win · Lernen und Gedächtnis</div>
+    <h2>GedächtnisLabor</h2>
+    <p class="small" style="font-size:15px">Melde dich mit deiner Klasse und deinem Vornamen an. Dein Fortschritt wird auf diesem Gerät gespeichert.</p>
+    <label><span>Klasse <span class="req">*</span></span><input id="lk" maxlength="10" placeholder="z. B. 9b"></label>
+    <label><span>Vorname <span class="req">*</span></span><input id="lv" maxlength="30" placeholder="z. B. Mia"></label>
+    <div class="fb bad" id="lerr"></div>
+    <button type="submit">Los geht's</button>
+  </form>
+</div>
+<header>
+  <div class="hrow">
+    <div class="brand"><svg viewBox="0 0 40 40" class="logo" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#5b4bb0"/><path d="M11 22c-2-7 3-12 9-12s11 4 10 10c-.5 4-3 6-6 6h-5c-3 0-6-1-8-4z" fill="#fff"/><circle cx="20" cy="18" r="4" fill="none" stroke="#5b4bb0" stroke-width="1.8"/><path d="M20 14v-2M24 18h2M14 18h2M20 22v2" stroke="#5b4bb0" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <div><div class="bname">GedächtnisLabor</div><div class="bsub">Lernen und Gedächtnis · Biologie Klasse 9 · Einheit 3 · Win</div></div></div>
+    <div class="pts"><span id="rank">Lernanfänger/in</span><span class="sep">·</span><b id="pts">0</b>&nbsp;Punkte<button class="sec" id="helpBtn">Hilfe</button></div>
+  </div>
+  <nav class="steps" id="steps"></nav>
+</header>
+<div class="modal" id="help" hidden><div class="mbox"><button class="sec x" id="helpX" aria-label="Schließen">✕</button>
+  <h3>So arbeitest du mit dem GedächtnisLabor</h3>
+  <ul><li>Arbeite die Stationen 1 bis 5 der Reihe nach durch. Jede Station hat mehrere Reiter (①, ②, ③ …). Mit „Weiter“ kommst du zum nächsten Reiter.</li>
+  <li>In den Selbstversuchen testest du dein eigenes Gedächtnis. Sei ehrlich – es geht nicht um eine Note, sondern darum, wie Gedächtnis funktioniert.</li>
+  <li>Im Wissens-Check zählt der erste Versuch. Unter „Auswertung“ bekommst du eine Rückmeldung und kannst dein Ergebnis abgeben.</li></ul>
+  <p class="small">Alles wird auf diesem Gerät gespeichert.</p></div></div>
+<div class="teambar" id="teambar"></div>
+
+<main>
+<section data-s="0">
+  <div class="grid">
+    <div>
+      <h2>Morgen ist Bio-Test!</h2>
+      <p>Lea hat gestern Abend eine Stunde gelernt. Heute Morgen im Bus fällt ihr trotzdem die Hälfte nicht mehr ein. Ihr Freund Jonas hat nur zwanzig Minuten gelernt – mit Eselsbrücken und Karteikarten – und weiß fast alles. Wie kann das sein?</p>
+      <p>Im GedächtnisLabor findest du heraus, wie dein Gedächtnis arbeitet, welche Teile des Gehirns beteiligt sind – und wie du klüger lernst. Dazu testest du dein eigenes Gedächtnis in mehreren Selbstversuchen.</p>
+      <div class="card"><ul class="story" id="overview"></ul></div>
+      <button id="startBtn">Los geht's →</button>
+    </div>
+    <div class="fig"><svg viewBox="0 0 560 380" id="startArt" style="width:100%;height:auto" aria-label="Längsschnitt durch das Gehirn mit limbischem System"></svg></div>
+  </div>
+</section>
+
+<!-- ① Gedächtnismodell -->
+<section data-s="1">
+  <div class="shead"><h2>Station 1 · Das Gedächtnismodell</h2><div class="subnav"></div></div>
+<div class="sub" data-title="Infotext">
+ <div class="grid">
+  <div class="info-t"><span class="lbl">Infotext</span><h3>Drei Speicher hintereinander</h3>
+   <p>Forschende beschreiben das Gedächtnis mit einem <b>Modell aus drei Speichern</b>. Neue Informationen müssen sie nacheinander durchlaufen, bevor sie dauerhaft abgelegt sind.</p>
+   <p><b>1. Sensorisches Gedächtnis</b> (Ultrakurzzeitgedächtnis): Alles, was die Sinnesorgane aufnehmen, landet zuerst hier – aber nur für höchstens wenige Sekunden. Schon hier wird geprüft und gefiltert, was wichtig ist. So wird eine Reizüberflutung verhindert.</p>
+   <p><b>2. Arbeitsgedächtnis</b> (Kurzzeitgedächtnis): Die ausgewählten Informationen bleiben hier einige Sekunden. Durch <b>Wiederholen</b> lässt sich die Zeit auf einige Minuten verlängern. Die Kapazität ist begrenzt: meist nur etwa <b>sieben Bedeutungseinheiten</b> gleichzeitig. Informationen aus mehreren Sinnen werden hier zusammen verarbeitet. Was nicht weitergegeben wird, wird vergessen.</p>
+   <p><b>3. Langzeitgedächtnis</b>: Seine Kapazität ist praktisch unbegrenzt. Inhalte werden hier dauerhaft gespeichert – größtenteils in der Großhirnrinde – und bei Bedarf wieder ins Arbeitsgedächtnis <b>abgerufen</b>.</p></div>
+  <div><div class="fig"><svg viewBox="0 0 520 470" class="mod" id="modelSvg" style="width:100%;height:auto"></svg></div>
+   <div class="card" id="modelInfo"><p class="small">Tippe auf einen Speicher im Modell.</p></div></div>
+ </div>
+</div>
+<div class="sub" data-title="Speicher zuordnen">
+ <div class="grid">
+  <div class="card"><h3>Was passiert wo?</h3><p class="small">Ordne jede Aussage dem passenden Speicher zu.</p><div id="sort"></div><div class="fb" id="sortFb"></div><button id="sortCheck">Prüfen</button></div>
+  <div class="card"><h3>Steckbrief der Speicher</h3><p class="small">Wähle für jeden Speicher Dauer und Kapazität.</p><div id="prof"></div><div class="fb" id="profFb"></div><button id="profCheck">Prüfen</button></div>
+ </div>
+</div>
+<div class="sub" data-title="Aufgabe">
+ <div class="task"><h3>Aufgabe 1 · Last-Minute im Bus</h3>
+  <p>Am Morgen des Bio-Tests wiederholt Lea im Bus noch einmal schnell alle Fachbegriffe. Bewerte mithilfe des Gedächtnismodells, ob das für den Test hilft – und was ihr mehr bringen würde.</p>
+  <textarea data-note="1" placeholder="Im Bus gelangen die Begriffe ins … " style="min-height:150px"></textarea><div class="fb" data-fb="1"></div><button data-done="1">Antwort notiert</button></div>
+</div>
+</section>
+
+<!-- ② Arbeitsgedächtnis -->
+<section data-s="2">
+  <div class="shead"><h2>Station 2 · Teste dein Arbeitsgedächtnis</h2><div class="subnav"></div></div>
+<div class="sub" data-title="Zahlenspanne">
+ <div class="grid">
+  <div class="card"><h3>Selbstversuch: Wie viele Ziffern schaffst du?</h3>
+   <p>Nacheinander erscheinen Ziffern. Merke sie dir und tippe sie danach in der richtigen Reihenfolge ein. Wird es richtig, kommt eine Ziffer dazu. Nach zwei Fehlern in derselben Länge ist Schluss. <b>Nicht mitschreiben!</b></p>
+   <div class="bigbox" id="spanBox">bereit?</div>
+   <div class="nav" style="justify-content:flex-start;margin:12px 0 0"><input id="spanIn" inputmode="numeric" autocomplete="off" placeholder="Ziffern eingeben" style="max-width:220px" disabled><button id="spanOk" disabled>Prüfen</button><button class="sec" id="spanStart">Start</button></div>
+   <div class="fb" id="spanFb"></div></div>
+  <div class="info-t"><span class="lbl">Merke</span><h3>Sieben plus/minus zwei</h3>
+   <p>Die meisten Menschen schaffen <b>5 bis 9 Ziffern</b>. Das ist die Kapazität des Arbeitsgedächtnisses: etwa sieben Bedeutungseinheiten gleichzeitig.</p>
+   <p>Wiederholst du die Ziffern im Kopf leise vor dich hin, bleiben sie länger – aber es passen trotzdem nicht viel mehr hinein.</p>
+   <div id="spanRes" class="card" style="margin:0"></div></div>
+ </div>
+</div>
+<div class="sub" data-title="Päckchen packen">
+ <div class="grid">
+  <div class="card"><h3>Selbstversuch: zwölf Buchstaben</h3>
+   <p>Du siehst zweimal zwölf Buchstaben für je <b>8 Sekunden</b>. Tippe sie danach ohne Leerzeichen ein.</p>
+   <div class="bigbox" id="chBox" style="font-size:clamp(28px,5vw,46px)">–</div>
+   <div class="nav" style="justify-content:flex-start;margin:12px 0 0"><input id="chIn" autocomplete="off" placeholder="Buchstaben eingeben" style="max-width:260px;text-transform:uppercase" disabled><button id="chOk" disabled>Prüfen</button><button class="sec" id="chStart">Durchgang 1 starten</button></div>
+   <div class="fb" id="chFb"></div></div>
+  <div class="info-t"><span class="lbl">Infotext</span><h3>Päckchen packen (Chunking)</h3>
+   <p>Zwölf einzelne Buchstaben sind zwölf Einheiten – zu viel für das Arbeitsgedächtnis. Fasst man sie zu bekannten <b>Gruppen</b> zusammen, wird jede Gruppe zu <i>einer</i> Bedeutungseinheit. Dafür braucht man aber das Langzeitgedächtnis: Nur wer die Abkürzungen kennt, kann sie als Päckchen merken.</p>
+   <p><b>Tipp fürs Lernen:</b> Einzelbegriffe möglichst zu sinnvollen Gruppen zusammenfassen.</p>
+   <div id="chRes"></div></div>
+ </div>
+</div>
+<div class="sub" data-title="Aufgabe">
+ <div class="task"><h3>Aufgabe 2 · Erkläre dein Ergebnis</h3>
+  <p>Vergleiche deine Ergebnisse aus beiden Durchgängen der Buchstaben-Aufgabe und erkläre den Unterschied mit dem Arbeitsgedächtnis.</p>
+  <textarea data-note="2" placeholder="Im ersten Durchgang … , weil das Arbeitsgedächtnis …" style="min-height:150px"></textarea><div class="fb" data-fb="2"></div><button data-done="2">Erklärung notiert</button></div>
+</div>
+</section>
+
+<!-- ③ Limbisches System -->
+<section data-s="3">
+  <div class="shead"><h2>Station 3 · Gefühle und Gedächtnis</h2><div class="subnav"></div></div>
+<div class="sub" data-title="Infotext">
+ <div class="grid">
+  <div class="info-t"><span class="lbl">Infotext</span><h3>Das limbische System – Schaltstelle zum Langzeitgedächtnis</h3>
+   <p>Ob ein Inhalt aus dem Arbeitsgedächtnis den Weg ins Langzeitgedächtnis findet, hängt vor allem davon ab, ob er mit <b>bereits vorhandenem Wissen verknüpft</b> werden kann.</p>
+   <p>Eine wichtige Rolle spielt das <b>limbische System</b>. Es liegt tief im Inneren des Gehirns, ringförmig um Balken und Zwischenhirn. Hier werden Inhalte auf ihre <b>Bedeutsamkeit</b> geprüft und <b>gefühlsmäßig bewertet</b>:</p>
+   <ul><li>Der <b>Hippocampus</b> ist an der Bildung bewusster Langzeit-Erinnerungen beteiligt.</li><li>Die <b>Mandelkerne</b> verknüpfen Inhalte mit Gefühlen.</li><li>Auch Teile des Zwischenhirns wie der <b>Hypothalamus</b> und der <b>Gyrus cinguli</b> gehören dazu.</li></ul>
+   <p>Inhalte, die mit <b>positiven Gefühlen</b> verknüpft sind, werden eher dauerhaft gespeichert als solche mit negativen. Angst und Stress erschweren das Lernen.</p></div>
+  <div class="info-t" style="border-left-color:var(--cor)"><span class="lbl">Zusatzwissen</span><h3>Ein Mann ohne neue Erinnerungen</h3>
+   <p>Einem Patienten wurden 1953 wegen schwerer Krampfanfälle beide Hippocampi entfernt. Danach konnte er sich an seine Kindheit erinnern und neue Bewegungen wie Spiegelzeichnen lernen. Aber er konnte sich <b>keine neuen Erlebnisse und Fakten</b> mehr merken: Wer ihn besuchte, war nach einer halben Stunde wieder ein Fremder für ihn.</p>
+   <p>Der Fall zeigte: Der Hippocampus ist für das Einspeichern ins bewusste Langzeitgedächtnis nötig – gespeichert wird aber an anderer Stelle, vor allem in der Großhirnrinde.</p></div>
+ </div>
+</div>
+<div class="sub" data-title="Limbisches System">
+ <div class="grid">
+  <div class="fig"><svg viewBox="0 0 560 380" id="limb" style="width:100%;height:auto"></svg></div>
+  <div><div class="seg" id="limbMode"><button class="on" data-m="e">Entdecken</button><button data-m="b">Beschriften</button></div>
+   <div class="card" id="limbInfo"><p class="small">Tippe auf einen farbigen Bereich.</p></div>
+   <div class="card" id="limbLab" hidden><p class="small">Wähle einen Namen und tippe dann auf den passenden Bereich.</p><div class="chips" id="limbChips"></div><div class="fb" id="limbFb"></div><button class="sec" id="limbReset">Neu beginnen</button></div></div>
+ </div>
+</div>
+<div class="sub" data-title="Kurzcheck">
+ <div class="grid">
+  <div class="card"><h3>Kurzcheck</h3><div id="mini3"></div><div class="fb" id="mini3Fb"></div><button id="mini3Check">Prüfen</button></div>
+  <div class="task"><h3>Aufgabe 3 · Unvergesslich</h3>
+   <p>An deinen ersten Schultag oder an ein tolles Fußballspiel erinnerst du dich vielleicht noch genau, an einen normalen Dienstag vor zwei Wochen kaum. Erkläre das mithilfe des limbischen Systems.</p>
+   <textarea data-note="3" placeholder="Bei besonderen Erlebnissen …" style="min-height:150px"></textarea><div class="fb" data-fb="3"></div><button data-done="3">Erklärung notiert</button></div>
+ </div>
+</div>
+</section>
+
+<!-- ④ Langzeitgedächtnis -->
+<section data-s="4">
+  <div class="shead"><h2>Station 4 · Das Langzeitgedächtnis</h2><div class="subnav"></div></div>
+<div class="sub" data-title="Infotext">
+ <div class="grid">
+  <div class="info-t"><span class="lbl">Infotext</span><h3>Viele Abteilungen</h3>
+   <p>Das Langzeitgedächtnis besteht aus verschiedenen Teilen:</p>
+   <p><b>Bewusstes Gedächtnis</b> – du kannst den Inhalt in Worte fassen:</p>
+   <ul><li><b>Wissensgedächtnis:</b> Schul- und Allgemeinwissen, z. B. „Berlin ist die Hauptstadt Deutschlands“.</li>
+   <li><b>Episodisches Gedächtnis:</b> Erinnerungen an persönlich Erlebtes, z. B. die letzte Klassenfahrt.</li>
+   <li><b>Perzeptuelles Gedächtnis:</b> Wiedererkennen von Personen, Gegenständen, Tönen und Gerüchen, z. B. die Stimme deiner besten Freundin.</li></ul>
+   <p><b>Unbewusstes Gedächtnis</b> – du kannst es, ohne nachzudenken: geübte <b>Bewegungsabläufe</b> und Handlungen wie Fahrradfahren, Schwimmen oder Schuhe binden.</p>
+   <p>Ein Gedächtnisinhalt ist meist nicht an einem einzigen Ort abgelegt, sondern gleichzeitig an <b>mehreren Stellen</b> der Großhirnrinde.</p></div>
+  <div class="info-t" style="border-left-color:var(--cor)"><span class="lbl">Infotext</span><h3>Vom Einspeichern bis zum Abrufen</h3>
+   <p>Neue Inhalte durchlaufen vier Phasen: Sie werden <b>eingespeichert</b>, durch Wiederholen <b>gefestigt</b>, im Langzeitgedächtnis <b>abgelagert</b> und später <b>abgerufen</b>. Jeder Abruf speichert den Inhalt neu ein – so wird er noch fester.</p>
+   <p>Nicht alles lässt sich jederzeit abrufen: Je länger du auf einen Inhalt nicht zugreifst, desto eher wird er von anderen Informationen <b>überlagert</b> („Es liegt mir auf der Zunge!“). <b>Hinweisreize</b> erleichtern das Abrufen – zum Beispiel eine Eselsbrücke, eine Überschrift oder ein Geruch, der eine Erinnerung weckt.</p></div>
+ </div>
+</div>
+<div class="sub" data-title="Erinnerungen sortieren">
+ <p>Ben sieht im Schulbuch ein Foto vom Brandenburger Tor. Dabei gehen ihm verschiedene Gedanken durch den Kopf. Außerdem gibt es weitere Beispiele. Ordne jede Erinnerung dem passenden Teil des Langzeitgedächtnisses zu.</p>
+ <div class="card"><div id="ltm"></div><div class="fb" id="ltmFb"></div><button id="ltmCheck">Prüfen</button></div>
+</div>
+<div class="sub" data-title="Phasen">
+ <div class="grid">
+  <div class="card"><h3>Bring die Phasen in die richtige Reihenfolge</h3><p class="small">Tippe die Phasen der Reihe nach an.</p><div class="order" id="phase"></div><div class="fb" id="phaseFb"></div><button class="sec" id="phaseReset">Neu beginnen</button></div>
+  <div class="task"><h3>Aufgabe 4 · Es liegt mir auf der Zunge</h3>
+   <p>Im Test fällt Ben der Begriff „Hippocampus“ nicht ein, obwohl er ihn gelernt hat. Als er an das Bild eines Seepferdchens denkt, ist der Begriff plötzlich wieder da. Erkläre.</p>
+   <textarea data-note="4" placeholder="Der Begriff ist im Langzeitgedächtnis …" style="min-height:150px"></textarea><div class="fb" data-fb="4"></div><button data-done="4">Erklärung notiert</button></div>
+ </div>
+</div>
+</section>
+
+<!-- ⑤ Lernen mit Köpfchen -->
+<section data-s="5">
+  <div class="shead"><h2>Station 5 · Lernen mit Köpfchen</h2><div class="subnav"></div></div>
+<div class="sub" data-title="Einkaufsliste">
+ <div class="grid">
+  <div class="card"><h3>Selbstversuch: Zwei Einkaufslisten</h3>
+   <p>Du siehst nacheinander zwei Einkaufslisten mit je 12 Dingen für <b>30 Sekunden</b>. Danach schreibst du alles auf, woran du dich erinnerst – Reihenfolge egal.</p>
+   <div id="shopBox" class="card" style="background:var(--bg);min-height:150px;margin:8px 0"><p class="small">Starte mit Liste 1.</p></div>
+   <div class="nav" style="justify-content:flex-start;margin:0"><button id="shopStart">Liste 1 starten</button><span class="small" id="shopT" style="align-self:center"></span></div>
+   <div id="shopRecall" hidden><textarea id="shopIn" placeholder="Schreibe jedes Teil in eine Zeile oder mit Komma getrennt." style="min-height:120px;margin-top:10px"></textarea><button id="shopOk" style="margin-top:8px">Fertig</button></div>
+   <div class="fb" id="shopFb"></div></div>
+  <div class="info-t"><span class="lbl">Auswertung</span><h3>Ordnung hilft beim Abrufen</h3>
+   <div id="shopRes"><p class="small">Hier erscheint dein Vergleich, wenn du beide Listen geschafft hast.</p></div>
+   <p>Wenn du Inhalte in <b>Kategorien</b> ordnest, dienen die Überschriften beim Abrufen als <b>Hinweisreize</b>: „Was war noch beim Obst?“ – und schon fällt dir mehr ein.</p></div>
+ </div>
+</div>
+<div class="sub" data-title="Eselsbrücken">
+ <div class="grid">
+  <div class="info-t"><span class="lbl">Infotext</span><h3>Eselsbrücken</h3>
+   <p>Eselsbrücken verknüpfen neuen Stoff mit etwas, das du schon kennst. Es gibt drei Arten:</p>
+   <table class="cmp"><thead><tr><th>Art</th><th>Beispiel</th></tr></thead><tbody>
+    <tr><td><b>Reim</b></td><td>„Wer ‚nämlich‘ mit h schreibt, ist dämlich.“</td></tr>
+    <tr><td><b>Merksatz</b></td><td>Die Lappen des Großhirns von vorn nach hinten – Stirn, Scheitel, Hinterhaupt, dazu seitlich Schläfe: „<b>St</b>ille <b>Sch</b>ildkröten <b>h</b>aben <b>Sch</b>nupfen.“</td></tr>
+    <tr><td><b>Akronym</b></td><td>Aus Anfangsbuchstaben wird ein neues Wort. Die drei Hirnhäute von außen nach innen – harte Hirnhaut, Spinnwebenhaut, weiche Hirnhaut: „<b>HSW</b> – <b>H</b>ier <b>s</b>itzt <b>W</b>atte“.</td></tr></tbody></table>
+   <p>Am besten wirken Eselsbrücken, die du <b>selbst erfindest</b> – je witziger oder verrückter, desto besser.</p></div>
+  <div class="task"><h3>Aufgabe 5 · Deine Eselsbrücke</h3>
+   <p>Erfinde eine Eselsbrücke für die Teile des Gehirns von oben nach unten: <b>Großhirn – Zwischenhirn – Mittelhirn – Brücke – Nachhirn</b> (und das Kleinhirn dahinter).</p>
+   <textarea data-note="5" placeholder="Meine Eselsbrücke: …" style="min-height:110px"></textarea><div class="fb" data-fb="5"></div><button data-done="5">Eselsbrücke notiert</button></div>
+ </div>
+ <div class="film" style="border-color:var(--cor);background:light-dark(#fff5f1,#2a1a14)"><div class="sprh"><svg class="sprico" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="var(--cor)"/><g fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 17l-6 3-3 6"/><path d="M22 17l-3 11 7 4-2 9"/><path d="M19 28l-5 5-6-1"/><path d="M22 17l6 6 7-2"/><path d="M5 21h5M3 27h5M6 33h4" stroke-width="2.6" opacity=".75"/></g><circle cx="27" cy="11" r="4" fill="#fff"/></svg><h3 style="color:var(--cor)">Sprinteraufgabe – für alle, die schon fertig sind</h3></div>
+  <p class="meta" style="margin-top:0">Freiwillig · bis zu 10 Zusatzpunkte</p>
+  <p>Die Elemente der 2. Periode im Periodensystem heißen <b>Lithium, Beryllium, Bor, Kohlenstoff, Stickstoff, Sauerstoff, Fluor, Neon</b> (Li, Be, B, C, N, O, F, Ne). Erfinde eine Eselsbrücke, präge sie dir ein – und teste dich dann selbst: Die Namen werden ausgeblendet und du schreibst die Symbole in der richtigen Reihenfolge auf.</p>
+  <textarea id="sprEsel" placeholder="Meine Eselsbrücke: …"></textarea>
+  <div class="nav" style="justify-content:flex-start;margin:8px 0 0"><button id="sprGo">Ich bin bereit – Test starten</button></div>
+  <div id="sprTest" hidden><p style="margin:10px 0 4px">Schreibe die acht Symbole in der richtigen Reihenfolge (mit Leerzeichen):</p><input id="sprIn" autocomplete="off" placeholder="Li Be …" style="max-width:360px"><button id="sprOk" style="margin-left:8px">Prüfen</button></div>
+  <div class="fb" id="sprFb"></div></div>
+</div>
+</section>
+
+<!-- ⑥ Check -->
+<section data-s="6">
+  <div class="shead"><h2>Station 6 · Wissens-Check</h2></div>
+  <p>Zehn Fragen, zu jeder gibt es einen Tipp. Gewertet wird dein <b>erster Versuch</b>. Danach darfst du noch einmal üben.</p>
+  <div id="quiz"></div>
+  <div class="fb" id="quizFb"></div>
+  <div class="nav" style="margin-top:12px"><button id="quizCheck">Auswerten</button><button class="sec" id="quizAgain" hidden>Noch einmal</button><button id="toFb" hidden>Zur Auswertung →</button></div>
+</section>
+
+<!-- ⑦ Auswertung -->
+<section data-s="7">
+  <div class="shead"><h2>Auswertung und Rückmeldung</h2></div>
+  <div id="fbBox"></div>
+  <div class="nav" style="justify-content:flex-start;margin-top:8px"><button id="saveRes">Als PDF speichern (für Goodnotes)</button><span class="small" id="saveMsg" style="align-self:center"></span></div>
+  <div class="card" style="margin-top:20px;border:2px solid var(--blue)"><h3>Abgabe: so kommt dein Ergebnis in die Nextcloud</h3>
+    <ol style="margin:6px 0 10px;padding-left:22px">
+     <li>Tippe auf <b>„Als PDF speichern (für Goodnotes)“</b> und öffne die PDF über <b>Teilen → Goodnotes</b>. Dort kannst du sie handschriftlich ergänzen.</li>
+     <li>Tippe in Goodnotes oben auf <b>Teilen (Quadrat mit Pfeil) → Exportieren → PDF</b>. Wähle <b>„Nextcloud“</b> (oder „In Dateien sichern“ und dann den Nextcloud-Speicherort).</li>
+     <li>Öffne in deiner Nextcloud den Ordner <b>„Rückgabe“</b> und lade die Datei dort hoch. Der Dateiname enthält schon Klasse und Vorname.</li></ol>
+    <p class="small" style="margin:0 0 10px"><b>Wichtig:</b> Die letzte Seite („Datenseite für die Lehrkraft“) nicht löschen oder bemalen – damit kann deine Lehrkraft die Ergebnisse automatisch auswerten. Ohne Goodnotes geht es auch direkt: „Abgabe-Datei speichern“ → Teilen → Nextcloud → Ordner „Rückgabe“.</p>
+    <div class="nav" style="justify-content:flex-start;margin:0"><button id="abgBtn">Abgabe-Datei speichern</button><button class="sec" id="abgCodeBtn">Stattdessen Ergebnis-Code anzeigen</button></div>
+    <p class="small" id="abgMsg"></p>
+    <div id="abgCode" hidden><p class="small">Kopiere den Code vollständig und schicke ihn deiner Lehrkraft (z. B. als Nachricht).</p><textarea readonly rows="4" style="width:100%;font:12px monospace"></textarea><button class="sec" style="margin-top:6px">Code kopieren</button></div></div>
+  <div class="card" style="margin-top:20px"><h3>So kommt die Rückmeldung in Goodnotes</h3>
+    <ol style="margin:6px 0 0;padding-left:22px"><li>Tippe auf „Als PDF speichern (für Goodnotes)“ und bestätige.</li><li>Tippe im Teilen-Menü auf <b>Goodnotes</b>. Falls es fehlt: „In Dateien sichern“ und in Goodnotes über <b>+ → Importieren</b> öffnen.</li><li>Auf der letzten Seite ist Platz für eigene Notizen.</li></ol></div>
+  <div class="card" style="margin-top:20px"><h3>Für die Lehrkraft</h3><p class="small">„Alles zurücksetzen“ löscht Anmeldung, Antworten und Punkte auf diesem Gerät.</p><button class="sec" id="resetAll2">Alles zurücksetzen</button></div>
+</section>
+
+<div class="nav"><button class="sec" id="prev">← Zurück</button><button id="next">Weiter →</button></div>
+</main>
+<script>
+const PDFW=(()=>{
+ const HW=[278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,556,556,333,500,278,556,500,722,500,500,500,334,260,334,584];
+ const BW=[278,333,474,556,556,889,722,238,333,333,389,584,278,333,278,278,556,556,556,556,556,556,556,556,556,556,333,333,584,584,584,611,975,722,722,722,722,667,611,778,722,278,556,722,611,833,722,778,667,778,722,667,611,722,667,944,667,667,611,333,278,333,584,556,333,556,611,556,611,556,333,611,611,278,278,556,278,889,611,611,611,611,389,556,333,611,556,778,556,556,500,389,280,389,584];
+ const MAP={'€':128,'‚':130,'„':132,'…':133,'–':150,'—':151,'‘':145,'’':146,'“':147,'”':148,'•':149,'·':183,'→':0,'✓':0,'✗':0,'Č':0,'č':0};
+ const SUB={'→':'->','✓':'+','✗':'-','Č':'C','č':'c','≥':'>=','≤':'<=','×':'x','½':'1/2'};
+ function enc(s){let o='';for(const ch of String(s)){if(SUB[ch]!==undefined&&!(ch in MAP&&MAP[ch])){o+=SUB[ch];continue}
+   const c=ch.codePointAt(0);if(MAP[ch])o+=String.fromCharCode(MAP[ch]);else if(c<256)o+=ch;else o+='?'}return o}
+ function width(s,size,bold){const W=bold?BW:HW;let w=0;for(const ch of s){const c=ch.charCodeAt(0);w+=(c>=32&&c<=126?W[c-32]:c===150?556:c>=192?(bold?611:556):556)}return w*size/1000}
+ function wrap(s,size,bold,maxw){const out=[];for(const para of enc(s).split('\n')){let line='';for(const word of para.split(' ')){const tr=line?line+' '+word:word;
+   if(width(tr,size,bold)<=maxw||!line)line=tr;else{out.push(line);line=word}}out.push(line)}return out}
+ const esc=s=>s.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
+ const rgb=h=>{h=h.replace('#','');return [0,2,4].map(i=>(parseInt(h.substr(i,2),16)/255).toFixed(3)).join(' ')};
+ function Doc(){const W=595,H=842,M=50;let pages=[],ops=null,y=0;
+  const np=()=>{ops=[];pages.push(ops);y=H-M};np();
+  const need=h=>{if(y-h<M+20){np()}};
+  const api={W,H,M,get y(){return y},set y(v){y=v},newPage:np,need,
+   text(x,yy,s,size=11,bold=false,col='#141821'){ops.push(`BT /${bold?'F2':'F1'} ${size} Tf ${rgb(col)} rg ${x.toFixed(1)} ${yy.toFixed(1)} Td (${esc(enc(s))}) Tj ET`)},
+   rect(x,yy,w,h,col){ops.push(`${rgb(col)} rg ${x.toFixed(1)} ${yy.toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)} re f`)},
+   line(x1,y1,x2,y2,col='#cccccc',lw=.6){ops.push(`${rgb(col)} RG ${lw} w ${x1} ${y1} m ${x2} ${y2} l S`)},
+   para(s,{size=11,bold=false,col='#141821',indent=0,gap=4,lh=1.35}={}){const lines=wrap(s,size,bold,W-2*M-indent);for(const l of lines){need(size*lh);y-=size*lh;api.text(M+indent,y,l,size,bold,col)}y-=gap},
+   h(s,size=15,col='#0e7480'){need(size*2.4);y-=size*.9;api.para(s,{size,bold:true,col,gap:6})},
+   space(h){y-=h},
+   meta:null,
+   bytes(){const objs=[];const add=s=>{objs.push(s);return objs.length};
+    add('<< /Type /Catalog /Pages 2 0 R >>');add('PAGES');
+    add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+    add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+    const kids=[];pages.forEach((p,i)=>{const foot=`BT /F1 8 Tf 0.45 0.45 0.45 rg ${M} 28 Td (${esc(enc('GedächtnisLabor · Rückmeldung · Seite '+(i+1)+' von '+pages.length))}) Tj ET`;
+     const c=p.concat([foot]).join('\n');const ci=add(`<< /Length ${c.length} >>\nstream\n${c}\nendstream`);
+     kids.push(add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${ci} 0 R >>`))});
+    objs[1]=`<< /Type /Pages /Kids [${kids.map(k=>k+' 0 R').join(' ')}] /Count ${kids.length} >>`;
+    const info=api.meta?add(`<< /Title (NeuroLabor) /Producer (NeuroLabor) /NLData <${api.meta.hex}> /NLHash (${api.meta.h}) >>`):0;
+    let out='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const off=[];objs.forEach((o,i)=>{off.push(out.length);out+=`${i+1} 0 obj\n${o}\nendobj\n`});
+    const xr=out.length;out+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('');
+    out+=`trailer\n<< /Size ${objs.length+1} /Root 1 0 R${info?` /Info ${info} 0 R`:''} >>\nstartxref\n${xr}\n%%EOF`;
+    const b=new Uint8Array(out.length);for(let i=0;i<out.length;i++)b[i]=out.charCodeAt(i)&255;return b}};
+  return api}
+ return {Doc,wrap,enc}})();
+</script>
+<script>
+const SAG={"ART": {"SAG": "M102.0 206.0C101.3 200.0 96.7 182.7 98.0 170.0C99.3 157.3 103.0 143.0 110.0 130.0C117.0 117.0 127.5 103.0 140.0 92.0C152.5 81.0 168.3 71.0 185.0 64.0C201.7 57.0 220.8 53.0 240.0 50.0C259.2 47.0 280.0 45.0 300.0 46.0C320.0 47.0 341.7 49.7 360.0 56.0C378.3 62.3 396.3 72.7 410.0 84.0C423.7 95.3 434.3 109.7 442.0 124.0C449.7 138.3 454.3 155.3 456.0 170.0C457.7 184.7 455.3 200.3 452.0 212.0C448.7 223.7 443.0 233.3 436.0 240.0C429.0 246.7 419.3 250.0 410.0 252.0C400.7 254.0 389.7 253.3 380.0 252.0C370.3 250.7 360.3 246.3 352.0 244.0C343.7 241.7 337.0 239.3 330.0 238.0C323.0 236.7 315.7 237.3 310.0 236.0C304.3 234.7 300.0 232.3 296.0 230.0C292.0 227.7 291.7 223.0 286.0 222.0C280.3 221.0 270.0 221.7 262.0 224.0C254.0 226.3 245.3 232.0 238.0 236.0C230.7 240.0 225.0 245.3 218.0 248.0C211.0 250.7 205.7 251.3 196.0 252.0C186.3 252.7 171.3 253.3 160.0 252.0C148.7 250.7 136.3 247.7 128.0 244.0C119.7 240.3 114.3 236.3 110.0 230.0C105.7 223.7 103.3 210.0 102.0 206.0Z", "SL": ["M168.0 214.0C167.7 213.4 166.9 211.5 166.3 210.2C165.7 209.0 164.8 207.8 164.2 206.6C163.6 205.3 162.9 204.1 162.7 202.7C162.6 201.4 162.8 200.0 163.0 198.6C163.3 197.1 163.9 195.6 164.2 194.2C164.4 192.8 164.6 191.4 164.5 190.0C164.4 188.7 164.0 187.4 163.7 186.1C163.4 184.8 163.0 183.4 162.8 182.1C162.5 180.8 162.4 179.5 162.4 178.3C162.3 177.1 162.4 176.2 162.4 175.1C162.5 173.9 162.6 172.5 162.6 171.1C162.6 169.7 162.3 168.0 162.4 166.6C162.5 165.2 162.7 163.8 163.2 162.5C163.7 161.3 164.6 160.2 165.4 159.1C166.2 158.0 167.2 157.0 168.0 155.8C168.7 154.7 169.3 153.5 169.9 152.3C170.6 151.1 171.1 149.9 171.9 148.7C172.7 147.6 173.7 146.6 174.7 145.6C175.6 144.5 177.0 143.6 177.8 142.6C178.6 141.5 179.1 140.5 179.6 139.4C180.1 138.3 180.1 137.3 180.7 136.2C181.3 135.1 182.2 133.8 183.1 132.8C184.0 131.8 185.1 130.9 186.2 130.1C187.3 129.3 188.5 128.7 189.6 127.9C190.7 127.2 191.8 126.3 192.8 125.4C193.9 124.6 194.8 123.5 195.9 122.7C197.0 121.9 198.1 121.2 199.5 120.8C200.8 120.5 202.4 120.5 203.9 120.3C205.3 120.2 206.9 120.3 208.3 120.0C209.7 119.7 210.9 119.1 212.1 118.4C213.3 117.8 214.2 116.7 215.3 115.9C216.4 115.1 217.5 114.2 218.6 113.5C219.6 112.8 220.7 112.1 221.9 111.6C223.0 111.0 224.2 110.8 225.4 110.1C226.6 109.5 227.8 108.5 229.1 107.7C230.3 107.0 231.5 105.9 232.7 105.4C234.0 104.9 235.3 104.6 236.7 104.6C238.1 104.6 239.5 105.1 240.9 105.2C242.3 105.4 243.7 105.7 245.1 105.8C246.5 105.8 247.8 105.5 249.1 105.4C250.5 105.3 251.8 105.1 253.2 105.1C254.5 105.1 256.0 105.4 257.3 105.5C258.7 105.6 260.1 105.9 261.5 105.7C262.8 105.6 264.1 105.1 265.4 104.5C266.6 103.8 267.8 102.7 269.0 101.9C270.2 101.0 271.4 100.1 272.7 99.5C274.0 99.0 275.4 98.6 276.8 98.5C278.2 98.4 279.6 98.8 281.0 99.0C282.4 99.1 283.7 99.2 285.1 99.4C286.4 99.5 287.8 99.4 289.1 99.7C290.4 100.0 291.7 100.5 293.0 101.2C294.2 101.9 295.4 103.0 296.7 103.8C297.9 104.5 299.2 105.4 300.5 105.8C301.8 106.2 303.1 106.2 304.5 106.2C305.8 106.2 307.3 105.8 308.6 105.7C310.0 105.5 311.4 105.5 312.7 105.6C314.1 105.6 315.4 105.9 316.7 105.9C318.1 105.9 319.5 105.9 320.8 105.7C322.2 105.5 323.7 104.9 325.1 104.7C326.5 104.5 327.8 104.1 329.2 104.3C330.6 104.5 332.1 105.0 333.3 105.8C334.5 106.6 335.5 108.1 336.6 109.1C337.6 110.2 338.5 111.2 339.5 112.1C340.6 112.9 341.8 113.5 343.0 114.2C344.1 114.9 345.3 115.5 346.4 116.3C347.5 117.1 348.5 118.1 349.6 118.9C350.7 119.7 351.8 120.5 353.0 121.0C354.3 121.5 355.8 121.7 357.2 121.8C358.7 121.9 360.3 121.7 361.8 121.9C363.2 122.0 364.6 122.2 365.9 122.8C367.1 123.3 368.2 124.2 369.3 125.0C370.4 125.8 371.3 126.7 372.5 127.5C373.6 128.3 374.9 128.8 376.0 129.6C377.1 130.4 378.5 131.1 379.3 132.2C380.1 133.3 380.3 134.9 380.7 136.4C381.0 137.8 381.1 139.4 381.5 140.7C381.9 142.1 382.4 143.4 383.3 144.4C384.1 145.5 385.3 146.2 386.5 147.1C387.6 147.9 389.0 148.6 390.0 149.5C391.1 150.4 392.1 151.4 393.0 152.4C393.9 153.4 394.6 154.5 395.5 155.5C396.4 156.5 397.6 157.4 398.6 158.5C399.5 159.5 400.6 160.7 401.3 161.9C401.9 163.1 402.4 164.4 402.6 165.8C402.8 167.2 402.5 168.7 402.4 170.2C402.2 171.6 401.5 173.0 401.8 174.6C402.1 176.2 403.3 179.7 404.2 179.7C405.0 179.7 406.2 176.1 406.9 174.6C407.5 173.1 407.6 172.1 408.1 170.8C408.6 169.5 409.3 168.4 409.8 167.1C410.2 165.8 410.6 164.5 410.7 163.2C410.8 161.8 410.5 160.2 410.4 158.8C410.3 157.3 409.9 155.7 410.0 154.3C410.1 153.0 410.5 151.7 411.0 150.5C411.5 149.3 412.4 148.2 413.1 147.0C413.8 145.8 414.6 144.6 415.1 143.4C415.7 142.2 416.0 140.8 416.5 139.6C417.0 138.3 417.4 137.0 418.0 135.8C418.7 134.6 420.1 133.6 420.4 132.3C420.7 131.0 420.1 128.7 420.0 128.0", "M176.0 200.0C176.0 199.3 176.2 197.3 176.1 196.0C176.0 194.6 175.7 193.3 175.4 191.9C175.0 190.6 174.3 189.3 174.0 187.9C173.6 186.6 173.1 185.2 173.1 183.9C173.1 182.5 173.5 181.2 174.0 179.8C174.5 178.5 175.1 176.9 176.0 175.8C176.9 174.8 178.5 174.3 179.5 173.4C180.5 172.5 181.2 171.4 182.1 170.3C182.9 169.3 183.7 168.1 184.6 167.1C185.4 166.1 186.5 165.3 187.5 164.3C188.4 163.3 189.4 162.4 190.0 161.2C190.7 160.0 191.1 158.6 191.5 157.2C191.8 155.8 191.8 154.2 192.3 152.7C192.7 151.3 193.1 149.5 194.1 148.4C195.2 147.4 197.0 147.1 198.4 146.6C199.8 146.2 201.1 146.2 202.5 145.8C203.8 145.4 205.0 144.9 206.2 144.4C207.5 143.9 208.7 143.3 210.0 143.0C211.3 142.6 212.8 142.5 214.2 142.4C215.6 142.3 217.2 142.5 218.6 142.3C220.0 142.2 221.3 141.9 222.5 141.3C223.7 140.7 224.7 139.6 225.7 138.6C226.8 137.7 227.7 136.4 228.7 135.5C229.8 134.5 230.9 133.8 232.1 133.1C233.2 132.4 234.5 131.7 235.8 131.2C237.1 130.7 238.5 130.5 239.8 130.1C241.1 129.6 242.4 128.9 243.7 128.6C245.0 128.3 246.3 128.0 247.7 128.1C249.0 128.1 250.4 128.7 251.9 129.1C253.3 129.6 254.7 130.3 256.1 130.6C257.5 130.9 258.9 131.0 260.2 130.9C261.6 130.8 262.8 130.3 264.2 130.0C265.5 129.7 266.8 129.4 268.1 129.2C269.4 129.0 270.8 129.0 272.1 128.8C273.4 128.6 274.8 128.4 276.1 127.9C277.3 127.4 278.5 126.4 279.9 125.7C281.2 125.0 282.7 124.1 284.1 123.9C285.5 123.6 286.9 123.7 288.3 124.1C289.6 124.4 290.8 125.2 292.1 125.7C293.4 126.3 294.6 127.0 295.9 127.5C297.2 127.9 298.5 128.1 299.9 128.4C301.2 128.7 302.5 128.9 303.8 129.3C305.1 129.8 306.3 130.5 307.6 131.1C308.9 131.6 310.1 132.5 311.4 132.8C312.8 133.1 314.1 133.2 315.5 133.1C316.9 132.9 318.3 132.2 319.7 131.8C321.1 131.4 322.6 130.7 324.0 130.7C325.4 130.6 326.9 131.0 328.2 131.5C329.5 132.0 330.5 133.0 331.7 133.7C332.9 134.3 334.2 134.8 335.4 135.4C336.6 135.9 338.0 136.3 339.1 137.0C340.3 137.7 341.3 138.5 342.3 139.6C343.2 140.7 343.9 142.1 344.8 143.3C345.7 144.5 346.4 145.9 347.5 146.8C348.5 147.7 349.7 148.3 350.9 148.8C352.2 149.3 353.6 149.4 354.8 149.9C356.0 150.3 357.1 150.8 358.0 151.7C358.8 152.5 359.2 153.9 359.9 155.0C360.7 156.1 361.5 157.2 362.5 158.2C363.5 159.2 364.8 160.0 365.9 161.0C366.9 161.9 368.1 162.8 368.8 163.9C369.6 165.1 369.9 166.4 370.2 167.8C370.5 169.1 370.4 170.7 370.6 172.1C370.8 173.5 371.4 174.8 371.4 176.1C371.4 177.4 370.9 178.6 370.7 179.9C370.5 181.2 370.4 182.5 370.0 183.9C369.7 185.2 369.1 186.5 368.8 187.8C368.4 189.1 367.7 190.4 367.9 191.7C368.1 193.1 369.6 195.3 370.0 196.0", "M426.0 100.0C426.0 100.7 425.8 102.7 425.8 104.0C425.9 105.3 426.2 106.7 426.5 108.0C426.8 109.4 427.5 110.8 427.7 112.1C428.0 113.5 428.2 114.8 428.1 116.1C427.9 117.5 427.2 118.8 426.6 120.1C426.0 121.4 425.0 122.7 424.5 124.0C423.9 125.3 423.5 126.6 423.2 127.9C423.0 129.2 423.1 130.6 423.0 131.9C423.0 133.2 422.9 134.6 422.7 135.9C422.6 137.2 422.3 138.4 422.0 139.6C421.7 140.9 421.1 142.0 421.1 143.3C421.0 144.6 421.3 146.1 421.5 147.6C421.7 149.0 422.3 150.6 422.4 152.0C422.6 153.4 422.5 154.8 422.2 156.1C421.9 157.4 421.1 158.5 420.5 159.7C419.9 161.0 419.1 162.1 418.6 163.4C418.1 164.6 417.8 165.9 417.3 167.2C416.9 168.4 416.5 169.7 415.9 170.9C415.3 172.1 414.4 173.3 413.5 174.4C412.6 175.5 411.4 176.4 410.6 177.5C409.9 178.7 409.3 179.8 409.0 181.1C408.6 182.4 408.8 183.9 408.8 185.4C408.8 186.8 409.0 188.3 408.8 189.7C408.7 191.0 408.3 192.3 407.9 193.6C407.6 194.9 407.0 196.1 406.6 197.4C406.3 198.7 406.1 200.1 405.9 201.4C405.6 202.7 405.6 204.2 405.2 205.4C404.8 206.7 404.3 208.0 403.5 209.1C402.6 210.1 400.6 211.5 400.0 212.0", "M458.0 200.0C457.3 199.8 455.2 199.0 453.9 198.8C452.5 198.7 451.1 199.2 449.7 199.3C448.3 199.5 446.9 199.4 445.6 199.6C444.2 199.8 442.8 200.1 441.4 200.6C440.0 201.0 438.6 201.8 437.3 202.2C435.9 202.6 434.7 202.8 433.5 202.9C432.2 203.0 431.1 202.9 429.7 202.8C428.3 202.8 426.7 202.5 425.3 202.5C423.8 202.6 422.4 202.7 421.0 203.0C419.7 203.3 418.4 203.9 417.1 204.3C415.8 204.7 414.5 205.1 413.0 205.4C411.6 205.8 409.8 205.7 408.5 206.4C407.2 207.1 406.0 208.4 405.2 209.6C404.3 210.8 403.9 212.2 403.3 213.6C402.8 215.0 402.8 216.9 401.9 218.0C401.0 219.1 398.6 219.7 398.0 220.0", "M316.0 48.0C315.7 48.6 314.2 50.4 314.0 51.5C313.9 52.6 314.9 53.5 315.3 54.5C315.7 55.5 316.1 56.5 316.4 57.6C316.6 58.7 316.5 59.9 316.9 60.9C317.4 61.9 318.1 62.8 319.0 63.4C320.0 64.0 321.4 64.1 322.5 64.5C323.6 64.9 325.2 64.8 325.7 65.8C326.3 66.7 326.0 69.3 326.0 70.0", "M270.0 52.0C270.1 52.7 270.5 54.9 270.5 56.3C270.4 57.8 269.7 59.5 269.7 60.9C269.7 62.4 270.1 63.8 270.5 65.2C270.9 66.6 271.5 68.0 272.0 69.4C272.5 70.9 272.9 72.4 273.6 73.7C274.3 75.0 275.2 76.3 276.1 77.4C277.1 78.6 278.4 79.4 279.3 80.5C280.3 81.6 281.6 83.4 282.0 84.0", "M128.0 190.0C128.7 189.9 131.0 189.6 132.4 189.3C133.8 188.9 135.2 188.5 136.6 187.9C138.0 187.3 139.3 186.6 140.7 185.9C142.0 185.1 143.1 184.0 144.5 183.2C146.0 182.4 147.8 181.2 149.4 181.2C151.0 181.3 152.7 182.6 154.1 183.6C155.5 184.5 156.5 185.9 157.7 186.9C158.9 187.9 160.1 189.0 161.5 189.5C162.8 190.0 165.2 189.9 166.0 190.0", "M161.0 184.0Q165.6 184.7 168.9 183.5", "M167.6 153.6Q163.9 149.4 159.0 145.3", "M185.6 135.1Q186.1 139.4 190.9 141.2", "M209.6 114.2Q208.3 106.0 204.1 102.2", "M233.2 110.2Q233.2 114.4 237.5 117.6", "M255.1 103.0Q253.0 96.3 249.9 94.4", "M278.6 102.0Q285.8 107.8 291.4 109.0", "M308.8 105.7Q315.1 100.8 319.8 98.0", "M336.4 107.2Q333.8 111.8 332.8 116.4", "M355.3 120.9Q360.2 117.9 365.5 117.3", "M380.0 131.5Q371.8 134.7 363.9 133.3", "M389.4 153.2Q398.5 151.4 403.7 150.3", "M404.3 174.4Q401.1 178.2 400.5 180.8", "M414.1 146.5Q406.5 148.5 402.7 145.2", "M422.8 130.5Q416.9 132.7 414.4 132.2", "M419.6 161.5Q427.0 163.2 430.8 166.2", "M408.9 182.5Q405.5 181.1 399.3 181.9", "M427.6 204.6Q426.9 199.9 425.4 193.9", "M401.5 212.7Q406.0 217.8 408.0 224.0", "M213.9 77.1Q210.9 72.0 207.1 67.6", "M228.9 57.9Q223.2 58.6 217.6 57.4", "M437.3 164.9Q432.9 176.2 420.8 177.5", "M405.3 105.7Q411.2 108.8 412.8 115.2", "M390.2 83.2Q381.7 80.5 375.0 74.7", "M294.1 58.9Q299.2 63.7 306.2 63.7", "M152.4 146.7Q160.1 152.5 169.6 151.0", "M181.0 94.1Q173.0 98.2 164.2 95.7", "M172.7 79.4Q175.6 88.0 166.6 89.2", "M142.0 220.9Q149.8 220.3 157.6 220.2", "M362.9 92.7Q354.9 98.5 348.4 91.1", "M440.4 138.1Q452.5 139.9 459.7 130.0", "M228.5 91.4Q233.6 97.2 230.4 104.2", "M380.5 114.5Q382.4 104.2 387.0 94.8", "M448.9 181.4Q448.3 191.1 439.2 194.7", "M255.6 83.7Q265.2 79.4 274.6 84.2", "M370.1 234.0Q362.0 236.9 354.0 240.0", "M414.1 245.3Q417.4 255.1 418.0 265.5", "M105.0 160.1Q100.6 164.4 94.6 164.2", "M380.2 246.2Q389.6 245.2 391.0 254.5", "M144.4 133.0Q150.7 125.0 160.6 122.8", "M151.5 235.3Q140.9 236.7 135.2 227.7", "M250.3 60.9Q259.9 61.5 266.3 54.3", "M173.1 240.8Q180.0 247.7 177.2 257.1", "M440.3 228.2Q448.9 222.3 446.8 212.1", "M355.6 56.2Q358.2 48.1 353.9 40.8", "M406.9 90.5Q407.4 97.4 405.1 103.9", "M187.0 68.5Q189.4 76.6 196.1 81.8", "M112.2 207.2Q111.2 217.4 114.4 227.2", "M123.2 154.0Q114.8 153.7 110.3 146.7", "M119.5 127.0Q129.4 123.7 135.4 115.1", "M109.4 182.9Q105.7 189.7 98.8 193.1", "M148.6 88.0Q146.2 96.4 148.1 105.0", "M136.9 147.0Q136.4 135.9 143.9 127.6", "M140.1 169.5Q131.1 169.4 123.7 164.2", "M186.6 113.3Q180.1 114.8 174.1 111.5", "M398.9 123.2Q392.8 133.5 381.0 133.3", "M328.7 89.7Q337.6 90.3 335.2 98.8", "M342.8 71.1Q349.7 74.9 354.4 68.5", "M129.4 212.2Q131.4 205.7 131.2 199.0", "M419.1 228.3Q411.5 226.0 403.5 226.2", "M200.5 99.1Q196.1 108.2 204.9 113.1", "M243.2 74.2Q232.3 73.0 226.8 63.5", "M391.5 191.3Q399.9 185.5 408.4 179.8", "M382.7 225.8Q389.9 219.9 399.2 219.1", "M149.1 204.0Q157.7 208.3 165.2 214.3", "M302.2 83.4Q296.3 78.4 297.3 70.7"], "KD": "M330.0 262.0C333.7 260.3 341.7 253.3 352.0 252.0C362.3 250.7 379.3 252.0 392.0 254.0C404.7 256.0 418.7 259.0 428.0 264.0C437.3 269.0 445.0 276.3 448.0 284.0C451.0 291.7 449.7 302.0 446.0 310.0C442.3 318.0 435.0 327.0 426.0 332.0C417.0 337.0 403.0 339.7 392.0 340.0C381.0 340.3 369.0 337.7 360.0 334.0C351.0 330.3 343.3 324.3 338.0 318.0C332.7 311.7 329.3 305.3 328.0 296.0C326.7 286.7 329.7 267.7 330.0 262.0Z", "KF": ["M340.7 289.4C341.0 289.2 341.9 288.6 342.5 288.3C343.2 288.0 343.9 287.7 344.6 287.4C345.3 287.2 346.1 287.0 346.8 286.8C347.6 286.7 348.4 286.6 349.1 286.5C349.9 286.5 350.7 286.5 351.5 286.6C352.2 286.6 353.0 286.8 353.7 286.9C354.5 287.1 355.2 287.3 355.9 287.6C356.6 287.9 357.3 288.2 358.0 288.6C358.6 288.9 359.2 289.3 359.8 289.8C360.3 290.2 360.8 290.7 361.3 291.2C361.7 291.7 362.2 292.3 362.5 292.8C362.9 293.4 363.1 294.0 363.4 294.6C363.6 295.2 363.8 295.8 363.9 296.5C364.0 297.1 364.0 297.7 364.0 298.4C364.0 299.0 363.9 299.7 363.7 300.3C363.6 300.9 363.3 301.5 363.1 302.1C362.8 302.7 362.4 303.3 362.1 303.8C361.7 304.4 361.2 304.9 360.7 305.4C360.2 305.9 359.7 306.3 359.1 306.7C358.5 307.2 357.8 307.5 357.2 307.9C356.5 308.2 355.8 308.5 355.1 308.7C354.4 308.9 353.6 309.1 352.8 309.2C352.1 309.4 351.3 309.4 350.5 309.5C349.8 309.5 348.6 309.4 348.2 309.4", "M336.0 285.2C336.5 284.9 337.8 283.9 338.8 283.4C339.8 282.9 340.8 282.5 341.9 282.1C343.0 281.7 344.1 281.4 345.2 281.2C346.4 281.0 347.5 280.9 348.7 280.8C349.8 280.8 351.0 280.8 352.2 280.9C353.3 281.0 354.5 281.2 355.6 281.4C356.7 281.7 357.8 282.0 358.9 282.4C359.9 282.8 361.0 283.3 361.9 283.8C362.9 284.4 363.8 285.0 364.6 285.6C365.5 286.3 366.2 287.0 366.9 287.8C367.6 288.6 368.2 289.4 368.8 290.3C369.3 291.1 369.7 292.0 370.1 292.9C370.4 293.8 370.7 294.8 370.8 295.7C371.0 296.7 371.0 297.6 371.0 298.6C370.9 299.5 370.8 300.5 370.6 301.4C370.4 302.4 370.0 303.3 369.6 304.2C369.2 305.1 368.7 305.9 368.1 306.8C367.5 307.6 366.8 308.4 366.1 309.1C365.3 309.8 364.5 310.5 363.6 311.1C362.7 311.7 361.7 312.3 360.8 312.8C359.8 313.3 358.7 313.7 357.6 314.0C356.5 314.4 355.4 314.7 354.3 314.9C353.1 315.1 351.9 315.2 350.8 315.2C349.6 315.2 347.9 315.1 347.3 315.1", "M331.3 280.9C332.0 280.5 333.8 279.3 335.1 278.6C336.4 277.9 337.8 277.3 339.2 276.8C340.6 276.3 342.1 275.9 343.6 275.6C345.1 275.4 346.7 275.2 348.3 275.1C349.8 275.0 351.4 275.0 352.9 275.2C354.5 275.3 356.0 275.5 357.5 275.9C359.0 276.2 360.5 276.7 361.9 277.2C363.3 277.7 364.6 278.4 365.9 279.1C367.2 279.8 368.4 280.6 369.5 281.5C370.6 282.4 371.7 283.4 372.6 284.4C373.5 285.4 374.3 286.5 375.0 287.7C375.7 288.8 376.3 290.0 376.7 291.2C377.2 292.4 377.5 293.7 377.8 294.9C378.0 296.2 378.0 297.5 378.0 298.8C377.9 300.0 377.7 301.3 377.4 302.6C377.1 303.8 376.7 305.0 376.1 306.2C375.6 307.4 374.9 308.6 374.1 309.7C373.3 310.8 372.4 311.8 371.4 312.8C370.4 313.8 369.3 314.7 368.1 315.5C366.9 316.3 365.7 317.1 364.3 317.7C363.0 318.4 361.6 318.9 360.1 319.4C358.7 319.9 357.2 320.2 355.7 320.5C354.2 320.7 352.6 320.9 351.0 320.9C349.5 321.0 347.2 320.8 346.4 320.8", "M326.7 276.6C327.5 276.1 329.7 274.6 331.3 273.7C333.0 272.9 334.7 272.1 336.5 271.5C338.3 270.9 340.2 270.4 342.0 270.1C343.9 269.7 345.9 269.5 347.8 269.4C349.7 269.3 351.7 269.3 353.6 269.5C355.6 269.6 357.5 269.9 359.4 270.3C361.2 270.8 363.1 271.3 364.8 272.0C366.6 272.7 368.3 273.5 369.9 274.4C371.5 275.3 373.0 276.3 374.4 277.4C375.8 278.5 377.1 279.7 378.2 281.0C379.4 282.3 380.4 283.7 381.3 285.1C382.1 286.5 382.9 288.0 383.4 289.5C384.0 291.0 384.4 292.6 384.7 294.2C384.9 295.8 385.0 297.4 385.0 299.0C384.9 300.5 384.7 302.1 384.3 303.7C383.9 305.3 383.4 306.8 382.7 308.3C382.0 309.8 381.1 311.2 380.1 312.6C379.2 314.0 378.0 315.3 376.8 316.5C375.5 317.7 374.1 318.8 372.7 319.9C371.2 320.9 369.6 321.8 367.9 322.7C366.3 323.5 364.5 324.2 362.7 324.7C360.9 325.3 359.0 325.8 357.1 326.1C355.2 326.4 353.2 326.6 351.3 326.7C349.4 326.7 346.5 326.5 345.5 326.5", "M322.0 272.3C322.9 271.7 325.6 269.9 327.6 268.9C329.6 267.9 331.7 267.0 333.8 266.2C335.9 265.5 338.2 264.9 340.5 264.5C342.7 264.0 345.1 263.7 347.4 263.6C349.7 263.5 352.1 263.5 354.4 263.7C356.7 263.9 359.0 264.3 361.2 264.8C363.5 265.3 365.7 266.0 367.8 266.8C369.9 267.6 371.9 268.6 373.9 269.7C375.8 270.7 377.6 272.0 379.3 273.3C380.9 274.6 382.5 276.1 383.9 277.6C385.2 279.2 386.5 280.8 387.5 282.5C388.6 284.2 389.4 286.0 390.1 287.8C390.8 289.6 391.3 291.5 391.6 293.4C391.9 295.3 392.1 297.2 392.0 299.1C391.9 301.1 391.6 303.0 391.2 304.8C390.7 306.7 390.0 308.6 389.2 310.3C388.4 312.1 387.3 313.9 386.2 315.5C385.0 317.1 383.6 318.7 382.1 320.2C380.6 321.6 379.0 323.0 377.2 324.2C375.4 325.5 373.5 326.6 371.5 327.6C369.5 328.6 367.4 329.4 365.2 330.1C363.1 330.8 360.8 331.3 358.5 331.7C356.2 332.1 353.9 332.3 351.6 332.4C349.3 332.5 345.8 332.2 344.6 332.2", "M317.4 268.0C318.4 267.4 321.6 265.2 323.9 264.0C326.2 262.8 328.6 261.8 331.1 260.9C333.6 260.1 336.2 259.4 338.9 258.9C341.5 258.4 344.2 258.0 346.9 257.9C349.6 257.8 352.4 257.8 355.1 258.0C357.8 258.3 360.5 258.7 363.1 259.3C365.7 259.9 368.3 260.7 370.8 261.6C373.2 262.5 375.6 263.7 377.8 264.9C380.1 266.2 382.2 267.6 384.1 269.2C386.1 270.7 387.9 272.4 389.5 274.2C391.1 276.0 392.5 277.9 393.8 279.9C395.0 281.9 396.0 284.0 396.8 286.1C397.6 288.2 398.2 290.5 398.6 292.7C398.9 294.9 399.1 297.1 399.0 299.3C398.9 301.6 398.6 303.8 398.0 306.0C397.5 308.2 396.7 310.3 395.7 312.4C394.8 314.5 393.6 316.5 392.2 318.4C390.8 320.3 389.2 322.2 387.5 323.9C385.7 325.6 383.8 327.2 381.7 328.6C379.7 330.1 377.4 331.4 375.1 332.5C372.8 333.7 370.3 334.6 367.8 335.4C365.2 336.3 362.6 336.9 359.9 337.3C357.3 337.8 354.5 338.1 351.8 338.2C349.1 338.2 345.0 337.9 343.7 337.8", "M312.7 263.8C313.9 263.0 317.5 260.5 320.1 259.2C322.8 257.8 325.5 256.6 328.4 255.6C331.3 254.7 334.3 253.9 337.3 253.3C340.3 252.7 343.4 252.3 346.5 252.2C349.6 252.0 352.7 252.1 355.8 252.3C358.9 252.6 362.0 253.1 365.0 253.8C368.0 254.4 370.9 255.3 373.7 256.4C376.5 257.5 379.3 258.8 381.8 260.2C384.4 261.7 386.8 263.3 389.0 265.1C391.2 266.8 393.3 268.8 395.1 270.8C397.0 272.9 398.6 275.1 400.0 277.3C401.4 279.6 402.6 282.0 403.5 284.4C404.4 286.9 405.1 289.4 405.5 291.9C405.9 294.4 406.1 297.0 406.0 299.5C405.9 302.1 405.5 304.6 404.9 307.1C404.3 309.6 403.4 312.1 402.3 314.5C401.2 316.8 399.8 319.2 398.2 321.3C396.6 323.5 394.8 325.6 392.8 327.6C390.8 329.5 388.6 331.4 386.3 333.0C383.9 334.6 381.3 336.1 378.7 337.4C376.0 338.7 373.2 339.9 370.3 340.8C367.4 341.7 364.4 342.5 361.4 343.0C358.3 343.5 355.2 343.8 352.1 343.9C349.0 344.0 344.3 343.6 342.8 343.5", "M308.0 259.5C309.4 258.6 313.5 255.8 316.4 254.3C319.3 252.8 322.5 251.4 325.7 250.3C328.9 249.2 332.3 248.3 335.7 247.7C339.1 247.0 342.6 246.6 346.1 246.4C349.5 246.3 353.1 246.3 356.5 246.6C360.0 246.9 363.5 247.5 366.9 248.2C370.2 249.0 373.5 250.0 376.7 251.2C379.8 252.4 382.9 253.9 385.8 255.5C388.7 257.1 391.4 259.0 393.9 260.9C396.4 262.9 398.7 265.1 400.8 267.4C402.8 269.7 404.7 272.2 406.3 274.8C407.8 277.3 409.2 280.0 410.2 282.7C411.2 285.5 412.0 288.3 412.4 291.1C412.9 294.0 413.1 296.9 413.0 299.7C412.8 302.6 412.4 305.5 411.7 308.3C411.1 311.1 410.1 313.9 408.8 316.5C407.6 319.2 406.0 321.8 404.3 324.3C402.5 326.7 400.4 329.1 398.2 331.3C395.9 333.5 393.4 335.5 390.8 337.4C388.1 339.2 385.2 340.9 382.3 342.4C379.3 343.8 376.1 345.1 372.8 346.1C369.6 347.2 366.2 348.0 362.8 348.6C359.4 349.2 355.8 349.5 352.4 349.6C348.9 349.7 343.6 349.3 341.9 349.2", "M303.4 255.2C304.9 254.2 309.4 251.1 312.7 249.4C315.9 247.8 319.4 246.3 323.0 245.0C326.6 243.8 330.3 242.8 334.1 242.1C337.9 241.4 341.8 240.9 345.6 240.7C349.5 240.5 353.4 240.6 357.3 240.9C361.1 241.2 365.0 241.8 368.7 242.7C372.5 243.5 376.1 244.7 379.7 246.0C383.2 247.4 386.6 249.0 389.8 250.8C392.9 252.6 396.0 254.6 398.8 256.8C401.5 259.0 404.1 261.5 406.4 264.0C408.7 266.6 410.8 269.3 412.5 272.2C414.3 275.0 415.7 278.0 416.9 281.0C418.0 284.1 418.9 287.2 419.4 290.4C419.9 293.5 420.1 296.7 420.0 299.9C419.8 303.1 419.4 306.3 418.6 309.4C417.8 312.5 416.7 315.6 415.3 318.6C414.0 321.5 412.2 324.4 410.3 327.2C408.3 329.9 406.0 332.6 403.5 335.0C401.0 337.4 398.3 339.7 395.3 341.7C392.4 343.8 389.2 345.7 385.8 347.3C382.5 348.9 379.0 350.3 375.4 351.5C371.8 352.6 368.0 353.6 364.2 354.2C360.4 354.9 356.5 355.2 352.6 355.4C348.8 355.5 342.9 355.0 341.0 354.9", "M298.7 250.9C300.4 249.9 305.3 246.5 308.9 244.6C312.5 242.7 316.4 241.1 320.3 239.7C324.2 238.4 328.4 237.3 332.5 236.5C336.7 235.7 340.9 235.2 345.2 235.0C349.4 234.8 353.8 234.8 358.0 235.2C362.2 235.6 366.5 236.2 370.6 237.2C374.7 238.1 378.8 239.3 382.6 240.8C386.5 242.3 390.2 244.1 393.7 246.0C397.2 248.0 400.6 250.3 403.6 252.7C406.7 255.1 409.5 257.8 412.1 260.6C414.6 263.4 416.9 266.5 418.8 269.6C420.7 272.7 422.3 276.0 423.6 279.3C424.8 282.7 425.8 286.1 426.3 289.6C426.9 293.1 427.1 296.6 427.0 300.1C426.8 303.6 426.3 307.1 425.5 310.5C424.6 314.0 423.4 317.4 421.9 320.6C420.4 323.9 418.5 327.1 416.3 330.1C414.1 333.1 411.6 336.0 408.9 338.7C406.1 341.3 403.1 343.9 399.8 346.1C396.6 348.4 393.1 350.5 389.4 352.2C385.8 354.0 381.9 355.6 377.9 356.8C373.9 358.1 369.8 359.1 365.6 359.8C361.4 360.5 357.1 361.0 352.9 361.1C348.6 361.2 342.2 360.7 340.1 360.6", "M294.0 246.6C295.9 245.5 301.3 241.8 305.2 239.7C309.1 237.7 313.3 235.9 317.6 234.4C321.9 233.0 326.4 231.8 330.9 230.9C335.4 230.1 340.1 229.5 344.8 229.3C349.4 229.0 354.1 229.1 358.7 229.5C363.4 229.9 368.0 230.6 372.5 231.6C376.9 232.6 381.4 234.0 385.6 235.6C389.8 237.2 393.9 239.1 397.7 241.3C401.5 243.5 405.2 245.9 408.5 248.6C411.9 251.2 415.0 254.2 417.7 257.2C420.5 260.3 422.9 263.6 425.0 267.0C427.1 270.4 428.9 274.0 430.2 277.6C431.6 281.3 432.6 285.1 433.3 288.8C433.9 292.6 434.1 296.5 434.0 300.3C433.8 304.1 433.2 308.0 432.3 311.7C431.4 315.4 430.1 319.1 428.4 322.7C426.8 326.2 424.7 329.7 422.3 333.0C420.0 336.3 417.2 339.5 414.2 342.4C411.3 345.3 407.9 348.0 404.4 350.5C400.8 353.0 397.0 355.2 393.0 357.2C389.0 359.1 384.8 360.8 380.4 362.2C376.1 363.6 371.6 364.7 367.0 365.4C362.5 366.2 357.8 366.7 353.1 366.8C348.5 367.0 341.5 366.4 339.2 366.3", "M289.4 242.4C291.4 241.1 297.2 237.1 301.5 234.9C305.7 232.7 310.3 230.7 314.9 229.2C319.6 227.6 324.4 226.3 329.3 225.3C334.2 224.4 339.3 223.8 344.3 223.5C349.3 223.3 354.5 223.4 359.5 223.8C364.5 224.2 369.5 225.0 374.3 226.1C379.2 227.2 384.0 228.7 388.6 230.4C393.1 232.2 397.6 234.2 401.7 236.6C405.8 238.9 409.8 241.6 413.4 244.5C417.0 247.3 420.4 250.5 423.4 253.8C426.3 257.2 429.0 260.7 431.3 264.4C433.5 268.1 435.4 272.0 436.9 275.9C438.4 279.9 439.5 284.0 440.2 288.1C440.9 292.2 441.1 296.4 440.9 300.5C440.8 304.6 440.2 308.8 439.2 312.8C438.2 316.9 436.8 320.9 435.0 324.8C433.1 328.6 430.9 332.4 428.4 335.9C425.8 339.5 422.8 342.9 419.6 346.1C416.4 349.2 412.7 352.2 408.9 354.9C405.1 357.5 400.9 360.0 396.6 362.1C392.3 364.2 387.7 366.1 383.0 367.5C378.3 369.0 373.4 370.2 368.4 371.1C363.5 371.9 358.4 372.4 353.4 372.6C348.4 372.7 340.8 372.1 338.3 372.0", "M284.7 238.1C286.9 236.7 293.1 232.4 297.7 230.0C302.3 227.7 307.2 225.6 312.2 223.9C317.2 222.1 322.5 220.8 327.7 219.7C333.0 218.7 338.5 218.1 343.9 217.8C349.3 217.5 354.8 217.6 360.2 218.1C365.6 218.5 371.0 219.4 376.2 220.6C381.4 221.8 386.6 223.3 391.5 225.2C396.4 227.1 401.2 229.3 405.7 231.9C410.1 234.4 414.4 237.3 418.3 240.4C422.2 243.4 425.8 246.9 429.0 250.4C432.2 254.0 435.1 257.9 437.5 261.8C440.0 265.8 442.0 270.0 443.6 274.3C445.2 278.5 446.4 282.9 447.1 287.3C447.9 291.7 448.1 296.2 447.9 300.7C447.8 305.1 447.1 309.6 446.0 314.0C445.0 318.3 443.4 322.7 441.5 326.8C439.5 331.0 437.1 335.0 434.4 338.9C431.6 342.7 428.4 346.4 425.0 349.8C421.5 353.2 417.6 356.4 413.4 359.2C409.3 362.1 404.8 364.8 400.2 367.0C395.5 369.3 390.6 371.3 385.5 372.9C380.5 374.5 375.2 375.8 369.9 376.7C364.6 377.6 359.1 378.1 353.7 378.3C348.3 378.5 340.1 377.8 337.4 377.7", "M280.0 233.8C282.4 232.4 289.1 227.7 294.0 225.2C298.9 222.6 304.2 220.4 309.5 218.6C314.9 216.7 320.5 215.2 326.1 214.2C331.8 213.1 337.6 212.4 343.4 212.1C349.2 211.8 355.1 211.9 360.9 212.4C366.7 212.9 372.5 213.8 378.1 215.0C383.7 216.3 389.2 218.0 394.5 220.0C399.7 222.0 404.9 224.4 409.6 227.1C414.4 229.8 419.0 232.9 423.2 236.2C427.3 239.6 431.2 243.2 434.6 247.0C438.1 250.9 441.2 255.0 443.8 259.3C446.4 263.5 448.6 268.0 450.3 272.6C452.0 277.1 453.3 281.8 454.1 286.6C454.8 291.3 455.1 296.1 454.9 300.9C454.7 305.6 454.1 310.4 452.9 315.1C451.8 319.8 450.1 324.4 448.0 328.9C445.9 333.3 443.4 337.7 440.4 341.8C437.5 345.9 434.0 349.8 430.3 353.5C426.6 357.1 422.4 360.5 418.0 363.6C413.5 366.7 408.7 369.5 403.8 372.0C398.8 374.4 393.5 376.5 388.0 378.2C382.6 380.0 377.0 381.3 371.3 382.3C365.6 383.3 359.7 383.9 353.9 384.0C348.1 384.2 339.4 383.5 336.5 383.4"], "KT": ["M346 298C362 292 380 284 404 270", "M350 300C372 300 400 302 430 296", "M348 302C364 314 384 324 406 330", "M374 288L388 268M394 280L414 266M392 301L418 284M400 303L424 316M380 318L392 334M366 312L370 330M404 270L416 262M430 296L440 290M406 330L414 336"]}, "BR": {"gross": "M102.0 206.0C101.3 200.0 96.7 182.7 98.0 170.0C99.3 157.3 103.0 143.0 110.0 130.0C117.0 117.0 127.5 103.0 140.0 92.0C152.5 81.0 168.3 71.0 185.0 64.0C201.7 57.0 220.8 53.0 240.0 50.0C259.2 47.0 280.0 45.0 300.0 46.0C320.0 47.0 341.7 49.7 360.0 56.0C378.3 62.3 396.3 72.7 410.0 84.0C423.7 95.3 434.3 109.7 442.0 124.0C449.7 138.3 454.3 155.3 456.0 170.0C457.7 184.7 455.3 200.3 452.0 212.0C448.7 223.7 443.0 233.3 436.0 240.0C429.0 246.7 419.3 250.0 410.0 252.0C400.7 254.0 389.7 253.3 380.0 252.0C370.3 250.7 360.3 246.3 352.0 244.0C343.7 241.7 337.0 239.3 330.0 238.0C323.0 236.7 315.7 237.3 310.0 236.0C304.3 234.7 300.0 232.3 296.0 230.0C292.0 227.7 291.7 223.0 286.0 222.0C280.3 221.0 270.0 221.7 262.0 224.0C254.0 226.3 245.3 232.0 238.0 236.0C230.7 240.0 225.0 245.3 218.0 248.0C211.0 250.7 205.7 251.3 196.0 252.0C186.3 252.7 171.3 253.3 160.0 252.0C148.7 250.7 136.3 247.7 128.0 244.0C119.7 240.3 114.3 236.3 110.0 230.0C105.7 223.7 103.3 210.0 102.0 206.0Z", "balken": "M180 200C172 176 180 150 212 134C246 118 300 116 336 128C362 138 376 160 374 186C373 200 362 210 350 206C342 202 344 190 344 182C342 162 326 148 300 144C262 140 230 146 214 158C200 168 198 182 204 192C208 202 196 212 186 208Z", "zwischen": "M240 186C244 168 300 164 316 182C324 196 314 212 294 214L272 216C266 226 258 236 246 238C236 234 230 224 232 212C234 200 238 194 240 186Z", "hypo": "M240 238L246 238L244 252C256 254 257 272 242 273C228 273 228 254 240 252Z", "mittel": "M294 214L330 206C338 214 341 226 337 238L300 246C296 236 294 226 294 214Z", "bruecke": "M300 246L337 238C341 252 341 286 333 298L300 302C282 300 266 290 264 274C262 258 278 248 300 246Z", "mark": "M300 302L333 298C331 314 327 330 321 341L298 343C294 331 296 316 300 302Z", "klein": "M330.0 262.0C333.7 260.3 341.7 253.3 352.0 252.0C362.3 250.7 379.3 252.0 392.0 254.0C404.7 256.0 418.7 259.0 428.0 264.0C437.3 269.0 445.0 276.3 448.0 284.0C451.0 291.7 449.7 302.0 446.0 310.0C442.3 318.0 435.0 327.0 426.0 332.0C417.0 337.0 403.0 339.7 392.0 340.0C381.0 340.3 369.0 337.7 360.0 334.0C351.0 330.3 343.3 324.3 338.0 318.0C332.7 311.7 329.3 305.3 328.0 296.0C326.7 286.7 329.7 267.7 330.0 262.0Z", "rueck": "M298 343L321 341L319 480L300 480Z"}};
+const EMBF=(fid,col)=>`<filter id="${fid}" x="-20" y="-20" width="700" height="560" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="3.4" result="b"/><feDiffuseLighting in="b" surfaceScale="-2.6" diffuseConstant="1.05" lighting-color="${col}" result="d"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting><feSpecularLighting in="b" surfaceScale="-2.6" specularConstant=".3" specularExponent="18" lighting-color="#fff" result="s"><feDistantLight azimuth="225" elevation="52"/></feSpecularLighting><feComposite in="s" in2="d" operator="arithmetic" k2="1" k3="1"/></filter>`;
+const embSurf=(list,clip,fid,col,tint='#c4566f',sw=9)=>`<defs>${EMBF(fid,col)}</defs><g clip-path="url(#${clip})" pointer-events="none"><g filter="url(#${fid})" fill="none" stroke="#000" stroke-width="${sw}" stroke-linecap="round">${list.map(d=>`<path d="${d}"/>`).join('')}</g><rect x="-20" y="-20" width="700" height="560" fill="${tint}" opacity=".2"/></g>`;
+const embLines=(list,clip,main)=>`<g clip-path="url(#${clip})" fill="none" stroke="#6e2338" stroke-linecap="round" pointer-events="none"><g stroke-width="1.7" opacity=".75">${list.map(d=>`<path d="${d}"/>`).join('')}</g><g stroke-width="3" opacity=".9">${main.map(i=>`<path d="${list[i]}"/>`).join('')}</g></g>`;
+
+const LIMB={
+ cing:['Gyrus cinguli','#4f8fe0','path','M170 204C160 146 222 92 290 90C362 88 404 138 398 196L376 190C378 160 362 138 336 128C300 116 246 118 212 134C180 150 172 176 180 200Z','Teil des limbischen Systems über dem Balken. Er ist an Gefühlen, Aufmerksamkeit und der Verknüpfung von Erlebnissen mit Gefühlen beteiligt.',[96,74,'start',226,108]],
+ hippo:['Hippocampus','#f08a24','path','M346 204C362 216 362 244 344 260C324 276 290 278 262 268L266 254C290 262 316 260 330 248C344 236 342 220 334 212Z','„Tor zum Langzeitgedächtnis“: Hier wird entschieden, was aus dem Arbeitsgedächtnis dauerhaft gespeichert wird. Ohne Hippocampus kann man keine neuen bewussten Erinnerungen bilden.',[470,300,'end',336,250]],
+ mandel:['Mandelkern','#e0457b','ellipse','252,258,13,10','Der Mandelkern (Amygdala) bewertet Inhalte gefühlsmäßig, besonders Angst und Freude. Inhalte mit starken Gefühlen werden besser behalten.',[96,330,'start',248,264]],
+ hypo:['Hypothalamus','#3fae6a','ellipse','232,236,16,11','Teil des Zwischenhirns. Verbindet das limbische System mit dem Hormonsystem – z. B. Herzklopfen bei Aufregung.',[96,262,'start',224,238]],
+ thal:['Thalamus','#f2c14e','ellipse','282,214,24,15','Filtert die Sinnesinformationen, bevor sie zur Großhirnrinde gelangen.',[470,170,'end',296,210]]};
+function drawLimbic(svg,mode,sel,done){
+  done=done||[];const P=svg.id||'lg';
+  const reg=k=>{const L=LIMB[k];const on=mode==='e'||done.includes(k);const cls=`class="reg ${sel===k?'sel':''}" data-l="${k}"`;const st=`fill="${on?L[1]:'#d9cfd6'}" fill-opacity="${on?.9:.95}" stroke="#fff" stroke-width="1.5"`;
+    if(L[2]==='path')return `<path ${cls} ${st} d="${L[3]}"/>`;const[x,y,rx,ry]=L[3].split(',');return `<ellipse ${cls} ${st} cx="${x}" cy="${y}" rx="${rx}" ry="${ry}"/>`};
+  let h=`<defs><clipPath id="${P}C"><path d="${SAG.ART.SAG}"/></clipPath><clipPath id="${P}K"><path d="${SAG.ART.KD}"/></clipPath>
+   <radialGradient id="${P}G" cx=".42" cy=".38" r=".75"><stop offset="0" stop-color="#fbe1e6"/><stop offset="1" stop-color="#eeb5c2"/></radialGradient></defs>
+   <rect x="0" y="0" width="560" height="380" rx="14" fill="var(--card)"/>
+   <g transform="translate(-20 -10)">
+   <path d="${SAG.BR.gross}" fill="url(#${P}G)"/>${embSurf(SAG.ART.SL,P+'C',P+'E','#f7c4ce')}${embLines(SAG.ART.SL,P+'C',[0,1])}
+   <path d="${SAG.BR.balken}" fill="#f4ece0" stroke="#d8c8b0"/>
+   <path d="${SAG.BR.zwischen}" fill="#f6dda0"/>
+   <path d="${SAG.BR.klein}" fill="#dcc6ea"/><g clip-path="url(#${P}K)" fill="none" stroke="#7d5aa0" stroke-width="1" opacity=".55">${SAG.ART.KF.map(d=>`<path d="${d}"/>`).join('')}</g>
+   ${['mittel','bruecke','mark','rueck'].map(k=>`<path d="${SAG.BR[k]}" fill="#b8cde0" stroke="#fff" stroke-width="1"/>`).join('')}
+   <path d="${SAG.BR.hypo}" fill="#e6c27a"/>
+   ${['cing','thal','hippo','hypo','mandel'].map(reg).join('')}
+   </g>`;
+  h+=Object.entries(LIMB).map(([k,L])=>{const[tx,ty,an,ax,ay]=L[5];const show=mode==='e'||done.includes(k);const X=ax-20,Y=ay-10;
+    const tw=show?L[0].length*7.6:30;const ex=an==='start'?tx+tw+4:tx-tw-4;
+    return `<g pointer-events="none"><path d="M${ex} ${ty-5}L${X} ${Y}" stroke="var(--ink)" stroke-width="1.2" opacity=".6"/><circle cx="${X}" cy="${Y}" r="3" fill="var(--ink)"/><text x="${tx}" y="${ty}" text-anchor="${an}" style="font:700 14px Atkinson Hyperlegible,sans-serif;fill:${sel===k?'var(--cor)':'var(--ink)'}">${show?L[0]:'?'}</text></g>`}).join('');
+  h+=`<text x="14" y="370" style="font:13px Atkinson Hyperlegible,sans-serif;fill:var(--mut)">← Stirn</text><text x="546" y="370" text-anchor="end" style="font:13px Atkinson Hyperlegible,sans-serif;fill:var(--mut)">Hinterkopf →</text>`;
+  svg.innerHTML=h}
+
+{
+const KEY='gedaechtnislabor_v1';
+const blank=()=>({team:null,step:0,sub:{},done:{},notes:{},v:1});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||blank()}catch(e){S=blank()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const STEPS=['Start','Gedächtnismodell','Arbeitsgedächtnis','Gefühle & Gedächtnis','Langzeitgedächtnis','Lernen mit Köpfchen','Wissens-Check','Auswertung'];
+const SYM=['','1','2','3','4','5','6','✓'];const LAST=7;
+const SNAME={1:'Das Gedächtnismodell',2:'Das Arbeitsgedächtnis',3:'Gefühle und Gedächtnis',4:'Das Langzeitgedächtnis',5:'Lernen mit Köpfchen'};
+const NOTEQ=['Last-Minute im Bus (Station 1)','Ergebnis erklären (Station 2)','Unvergesslich (Station 3)','Es liegt mir auf der Zunge (Station 4)','Eselsbrücke (Station 5)'];
+['sub','done','notes'].forEach(k=>S[k]=S[k]||{});
+S.log=S.log||{};S.err=S.err||[];S.time=S.time||{};S.ex=S.ex||{};S.hintQ=S.hintQ||{};S.runs=S.runs||[];
+S.sort=S.sort||{};S.prof=S.prof||{};S.ltm=S.ltm||{};S.mini=S.mini||{};S.limb=S.limb||[];S.phase=S.phase||[];
+const TASKN={sort:'Speicher zuordnen',prof:'Steckbrief der Speicher',limb:'Limbisches System beschriften',mini:'Kurzcheck limbisches System',ltm:'Erinnerungen sortieren',phase:'Phasen ordnen',spr:'Sprinter: Elemente merken',note:'Notizen'};
+function track(t,ok,det){const l=S.log[t]||(S.log[t]=[0,0]);l[ok?0:1]++;if(!ok&&det){S.err.push([t,String(det).slice(0,500),Date.now()]);if(S.err.length>300)S.err.splice(0,S.err.length-300)}save()}
+function exv(k){S.ex[k]=(S.ex[k]||0)+1;save()}
+let lastAct=Date.now();['pointerdown','keydown','scroll','input'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true,capture:true}));
+setInterval(()=>{if(!S.team||document.visibilityState!=='visible'||Date.now()-lastAct>90000)return;const k=S.step||0;S.time[k]=(S.time[k]||0)+5;save()},5000);
+
+/* ---------- Punkte ---------- */
+function points(){const p=Object.keys(S.done).length*3+(S.sortOk||0)+(S.profOk||0)+(S.span?Math.min(S.span.best,9):0)+(S.chunk&&S.chunk.b!=null?3:0)+S.limb.length+(S.miniOk||0)*2+(S.ltmOk||0)+(S.phase.length===4?3:0)+(S.shop&&S.shop.b!=null?4:0)+sprPts()+(S.first?S.first.score*2:0);
+  const e=$('#pts');if(e){e.textContent=p;$('#rank').textContent=rank(p)}return p}
+const rank=p=>p>=95?'Gedächtnis-Expertin/-Experte':p>=65?'Lernprofi':p>=30?'Gedächtnis-Trainer/in':'Lernanfänger/in';
+
+/* ---------- Anmeldung, Navigation ---------- */
+let outArm=false;
+function teambar(){const t=S.team;if(!t)return;const n=Object.keys(S.done).length;
+  $('#teambar').innerHTML=`<span><b>${esc(t.team)}</b>${t.klasse?' · Klasse '+esc(t.klasse):''}</span><span>Aufgaben notiert: ${n}/5 · ${points()} Punkte${S.first?` · Wissens-Check: ${S.first.score}/${NQ}`:''}</span><span class="sp"></span><button class="sec" id="out">${outArm?'Wirklich abmelden? Nochmal tippen':'Abmelden'}</button>`;
+  $('#out').onclick=()=>{if(!outArm){outArm=true;teambar();setTimeout(()=>{outArm=false;teambar()},4000);return}try{localStorage.removeItem(KEY)}catch(e){}location.reload()}}
+$('#lform').addEventListener('submit',e=>{e.preventDefault();const klasse=$('#lk').value.trim(),name=$('#lv').value.trim();
+  if(!klasse||!name){$('#lerr').textContent='Bitte Klasse und Vorname eintragen.';return}
+  S.team={team:name,klasse,names:[name],start:new Date().toISOString()};save();$('#login').hidden=true;teambar()});
+function go(n){S.step=n;save();$$('section').forEach(s=>s.classList.toggle('on',+s.dataset.s===n));
+  $('#steps').innerHTML=STEPS.map((t,i)=>`<button class="${i===n?'on':''} ${(i>0&&i<6&&S.done[i])||(i===6&&S.first)?'dn':''}" data-go="${i}">${SYM[i]?`<span class="n">${SYM[i]}</span>`:''}${t}</button>`).join('');
+  $$('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));showSub(n,S.sub[n]||0,true);if(n===7)renderFeedback();
+  const on=$('#steps button.on');if(on)on.scrollIntoView({block:'nearest',inline:'nearest'});
+  $('#prev').style.visibility=n>0?'visible':'hidden';$('#next').style.visibility=n<LAST?'visible':'hidden';window.scrollTo({top:0,behavior:'smooth'});teambar();points()}
+function subsOf(n){const s=document.querySelector(`section[data-s="${n}"]`);return s?[...s.querySelectorAll(':scope > .sub')]:[]}
+function showSub(n,i,quiet){const subs=subsOf(n);if(!subs.length)return;i=Math.max(0,Math.min(subs.length-1,i));S.sub[n]=i;save();
+  subs.forEach((s,k)=>s.classList.toggle('on',k===i));const nav=document.querySelector(`section[data-s="${n}"] .subnav`);
+  nav.innerHTML=subs.map((s,k)=>`<button class="${k===i?'on':''}" data-sb="${k}">${'①②③④⑤⑥'[k]} ${s.dataset.title}</button>`).join('');
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>showSub(n,+b.dataset.sb));if(!quiet)window.scrollTo({top:0,behavior:'smooth'})}
+$('#next').onclick=()=>{const n=S.step,subs=subsOf(n),i=S.sub[n]||0;if(subs.length&&i<subs.length-1)showSub(n,i+1);else{if(subsOf(n+1).length)S.sub[n+1]=0;go(n+1)}};
+$('#prev').onclick=()=>{const n=S.step,subs=subsOf(n),i=S.sub[n]||0;if(subs.length&&i>0)showSub(n,i-1);else{const ps=subsOf(n-1);if(ps.length)S.sub[n-1]=ps.length-1;go(n-1)}};
+
+/* ---------- Notizen ---------- */
+$$('[data-note]').forEach(t=>{const k=t.dataset.note;t.value=S.notes[k]||'';t.oninput=()=>{S.notes[k]=t.value;save()}});
+$$('[data-done]').forEach(b=>{const k=b.dataset.done;b.onclick=()=>{const fb=$(`[data-fb="${k}"]`);
+  if((S.notes[k]||'').trim().length<15){track('note',false,`Notiz ${k} zu kurz abgegeben`);fb.className='fb bad';fb.textContent='Schreibe mindestens einen vollständigen Satz.';return}
+  if(!S.done[k])track('note',true);S.done[k]=true;save();points();fb.className='fb ok';fb.textContent='✓ Gespeichert. Weiter geht’s!';go(S.step)}});
+
+/* ---------- ① Gedächtnismodell ---------- */
+const MODB={sens:['Sensorisches Gedächtnis','Ultrakurzzeitgedächtnis. Nimmt alle Reize der Sinnesorgane auf, hält sie höchstens wenige Sekunden und filtert sie: Nur Bedeutsames gelangt weiter. So wird eine Reizüberflutung verhindert.'],
+ arb:['Arbeitsgedächtnis','Kurzzeitgedächtnis. Hält Informationen einige Sekunden, durch Wiederholen einige Minuten. Kapazität: etwa sieben Bedeutungseinheiten. Informationen aus mehreren Sinnen werden hier gemeinsam verarbeitet. Nicht Weitergegebenes wird vergessen.'],
+ lang:['Langzeitgedächtnis','Praktisch unbegrenzte Kapazität. Inhalte werden dauerhaft gespeichert, vor allem in der Großhirnrinde, und bei Bedarf ins Arbeitsgedächtnis abgerufen. Es gibt bewusste (Wissen, Erlebnisse, Wiedererkennen) und unbewusste Inhalte (Bewegungsabläufe).']};
+function drawModel(sel){const box=(k,x,y,w,h,f,s,t1,t2)=>`<g class="box" data-k="${k}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="${f}" stroke="${s}" stroke-width="${sel===k?4:2}"/><text x="${x+w/2}" y="${y+h/2-(t2?4:-5)}" text-anchor="middle" style="font:700 16px Atkinson Hyperlegible,sans-serif;fill:#141821">${t1}</text>${t2?`<text x="${x+w/2}" y="${y+h/2+15}" text-anchor="middle" style="font:13px Atkinson Hyperlegible,sans-serif;fill:#4a5060">${t2}</text>`:''}</g>`;
+  const arr=(x1,y1,x2,y2,c='#5b6272')=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${c}" stroke-width="2.2" marker-end="url(#mA)"/>`;
+  let h=`<defs><marker id="mA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#5b6272"/></marker>
+   <linearGradient id="mR" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde6c2"/><stop offset="1" stop-color="#f6b65a"/></linearGradient></defs>
+   <path d="M220 6H300V40H330L260 84L190 40H220Z" fill="url(#mR)" stroke="#d48a1c" stroke-width="1.5"/><text x="260" y="34" text-anchor="middle" style="font:700 15px Atkinson Hyperlegible,sans-serif;fill:#141821">Reize</text>
+   <rect x="150" y="96" width="220" height="40" rx="8" fill="#dbeefa" stroke="#3f8fc0" stroke-width="2"/><text x="260" y="122" text-anchor="middle" style="font:700 15px Atkinson Hyperlegible,sans-serif;fill:#141821">Sinnesorgane</text>
+   ${[0,1,2,3,4].map(i=>arr(180+i*40,138,180+i*40,160)).join('')}
+   ${box('sens',140,164,240,56,'#eef4c8','#9aab2a','sensorisches Gedächtnis','(Ultrakurzzeitgedächtnis)')}
+   ${[0,1,2,3,4].map(i=>arr(180+i*40,222,180+i*40,246)).join('')}
+   ${box('arb',90,250,340,56,'#fbe0dc','#d0574a','Arbeitsgedächtnis','(Kurzzeitgedächtnis)')}
+   ${arr(90,278,26,278)}${arr(430,278,494,278)}<text x="52" y="270" text-anchor="middle" style="font:12px Atkinson Hyperlegible,sans-serif;fill:#5b6272">vergessen</text><text x="468" y="270" text-anchor="middle" style="font:12px Atkinson Hyperlegible,sans-serif;fill:#5b6272">vergessen</text>
+   ${arr(220,308,220,358)}${arr(300,358,300,308)}<text x="214" y="338" text-anchor="end" style="font:13px Atkinson Hyperlegible,sans-serif;fill:#5b6272">speichern</text><text x="306" y="338" style="font:13px Atkinson Hyperlegible,sans-serif;fill:#5b6272">abrufen</text>
+   ${box('lang',60,362,400,100,'#fde9d2','#d48a1c','Langzeitgedächtnis','bewusst: Wissen · Erlebnisse · Wiedererkennen   |   unbewusst: Bewegungsabläufe')}`;
+  $('#modelSvg').innerHTML=h;$$('#modelSvg .box').forEach(g=>g.onclick=()=>{exv('model');drawModel(g.dataset.k);$('#modelInfo').innerHTML=`<span class="tag">Speicher</span><h3>${MODB[g.dataset.k][0]}</h3><p>${MODB[g.dataset.k][1]}</p>`})}
+drawModel(null);
+const STO=['sensorisches Gedächtnis','Arbeitsgedächtnis','Langzeitgedächtnis'];
+const SORT=[['Ein Geräusch auf dem Flur wird kurz registriert und sofort wieder vergessen.',0],['Reize werden gefiltert, damit es keine Reizüberflutung gibt.',0],
+ ['Du merkst dir eine Telefonnummer, bis du sie eingetippt hast.',1],['Du rechnest 17 + 25 im Kopf.',1],['Durch ständiges Wiederholen bleibt eine Vokabel einige Minuten verfügbar.',1],
+ ['Du weißt, dass Paris die Hauptstadt von Frankreich ist.',2],['Du kannst Schwimmen, auch wenn du es lange nicht getan hast.',2],['Hier ist die Kapazität praktisch unbegrenzt.',2]];
+$('#sort').innerHTML=SORT.map((s,i)=>`<div class="row" data-sr="${i}"><span>${s[0]}</span><select data-s="${i}"><option value="">– Speicher wählen –</option>${STO.map((o,j)=>`<option value="${j}" ${S.sort[i]===j?'selected':''}>${o}</option>`).join('')}</select></div>`).join('');
+$$('#sort select').forEach(s=>s.onchange=()=>{S.sort[s.dataset.s]=s.value===''?null:+s.value;save()});
+$('#sortCheck').onclick=()=>{let ok=0;SORT.forEach((s,i)=>{const r=S.sort[i]===s[1];ok+=r;$(`[data-sr="${i}"]`).className='row '+(r?'ok':'bad')});
+  track('sort',ok===SORT.length,SORT.map((s,i)=>S.sort[i]!==s[1]?`„${s[0]}“ → ${S.sort[i]!=null?STO[S.sort[i]]:'leer'}`:null).filter(Boolean).join('; '));
+  S.sortOk=ok;save();points();const fb=$('#sortFb');fb.className='fb '+(ok===SORT.length?'ok':'bad');fb.textContent=ok===SORT.length?'✓ Alles richtig zugeordnet!':`${ok} von ${SORT.length} richtig. Lies im Infotext nach.`};
+const PDUR=['höchstens wenige Sekunden','Sekunden, durch Wiederholen Minuten','dauerhaft, oft lebenslang'],PCAP=['sehr viele Reize, aber nur kurz','etwa 7 Bedeutungseinheiten','praktisch unbegrenzt'];
+$('#prof').innerHTML=STO.map((s,i)=>`<div class="row" data-pr="${i}" style="grid-template-columns:1fr"><b>${s}</b><select data-pd="${i}"><option value="">– Dauer –</option>${PDUR.map((o,j)=>`<option value="${j}" ${S.prof['d'+i]===j?'selected':''}>${o}</option>`).join('')}</select><select data-pc="${i}"><option value="">– Kapazität –</option>${PCAP.map((o,j)=>`<option value="${j}" ${S.prof['c'+i]===j?'selected':''}>${o}</option>`).join('')}</select></div>`).join('');
+$$('#prof select').forEach(s=>s.onchange=()=>{const k=s.dataset.pd!=null?'d'+s.dataset.pd:'c'+s.dataset.pc;S.prof[k]=s.value===''?null:+s.value;save()});
+$('#profCheck').onclick=()=>{let ok=0;STO.forEach((s,i)=>{const r=S.prof['d'+i]===i&&S.prof['c'+i]===i;ok+=(S.prof['d'+i]===i)+(S.prof['c'+i]===i);$(`[data-pr="${i}"]`).className='row '+(r?'ok':'bad')});
+  track('prof',ok===6,STO.map((s,i)=>S.prof['d'+i]!==i||S.prof['c'+i]!==i?`${s}: ${S.prof['d'+i]!=null?PDUR[S.prof['d'+i]]:'–'} / ${S.prof['c'+i]!=null?PCAP[S.prof['c'+i]]:'–'}`:null).filter(Boolean).join('; '));
+  S.profOk=ok;save();points();const fb=$('#profFb');fb.className='fb '+(ok===6?'ok':'bad');fb.textContent=ok===6?'✓ Steckbriefe vollständig richtig!':`${ok} von 6 Angaben richtig.`};
+
+/* ---------- ② Zahlenspanne ---------- */
+let sp={len:3,fails:0,seq:'',best:0,tries:[]};
+function spanShow(){$('#spanIn').value='';$('#spanIn').disabled=true;$('#spanOk').disabled=true;$('#spanStart').disabled=true;
+  let s='';for(let i=0;i<sp.len;i++){let d;do{d=Math.floor(Math.random()*10)}while(s.length&&+s[s.length-1]===d);s+=d}sp.seq=s;let i=0;const box=$('#spanBox');
+  box.textContent='';const t=setInterval(()=>{if(i<s.length){box.textContent=s[i];setTimeout(()=>{if(box.textContent===s[i])box.textContent=''},700);i++}else{clearInterval(t);box.textContent='?';$('#spanIn').disabled=false;$('#spanOk').disabled=false;$('#spanIn').focus()}},1000)}
+function spanRes(){const s=S.span;$('#spanRes').innerHTML=s?`<b>Dein Ergebnis: ${s.best} Ziffern</b><br><span class="small">${s.best>=9?'Ausgezeichnet – über dem Durchschnitt!':s.best>=5?'Das liegt im typischen Bereich von 5 bis 9 Ziffern.':'Nicht schlimm – mit etwas Übung und Konzentration geht oft mehr.'}</span>`:'<span class="small">Noch kein Ergebnis.</span>'}
+$('#spanStart').onclick=()=>{sp={len:3,fails:0,seq:'',best:0,tries:[]};$('#spanFb').textContent='';spanShow()};
+function spanCheck(){const v=$('#spanIn').value.replace(/\D/g,'');if(!v)return;const ok=v===sp.seq;sp.tries.push([sp.len,ok]);const fb=$('#spanFb');
+  if(ok){sp.best=sp.len;sp.len++;sp.fails=0;fb.className='fb ok';fb.textContent=`✓ Richtig! Jetzt ${sp.len} Ziffern.`}
+  else{sp.fails++;fb.className='fb bad';fb.textContent=`Leider falsch – richtig war ${sp.seq}.`+(sp.fails<2?' Noch ein Versuch mit derselben Länge.':'')}
+  $('#spanIn').disabled=true;$('#spanOk').disabled=true;
+  if(sp.fails>=2||sp.len>12){S.span={best:sp.best,tries:sp.tries.length,at:Date.now()};exv('span');save();points();spanRes();$('#spanBox').textContent=sp.best+' ✓';$('#spanStart').disabled=false;$('#spanStart').textContent='Noch einmal';fb.className='fb ok';fb.textContent+=` Fertig: Du hast dir ${sp.best} Ziffern gemerkt.`;return}
+  setTimeout(spanShow,1300)}
+$('#spanOk').onclick=spanCheck;$('#spanIn').addEventListener('keydown',e=>{if(e.key==='Enter')spanCheck()});spanRes();
+/* Chunking */
+const CH_B=['ICE','USA','BMW','ZDF'];let chRound=0,chSeq='';
+function chRandom(){const L='BCDFGHJKLMNPRSTVWXZ';let s='';for(let i=0;i<12;i++)s+=L[Math.floor(Math.random()*L.length)];return s}
+function chResUI(){const c=S.chunk||{};$('#chRes').innerHTML=c.a!=null?`<div class="cmpbar"><span>ohne Päckchen</span><span class="bar"><i style="width:${c.a/12*100}%;background:var(--cor)"></i></span><b>${c.a}/12</b></div>${c.b!=null?`<div class="cmpbar"><span>mit Päckchen</span><span class="bar"><i style="width:${c.b/12*100}%;background:var(--blue)"></i></span><b>${c.b}/12</b></div>`:''}`:''}
+$('#chStart').onclick=()=>{chRound=(S.chunk&&S.chunk.a!=null&&S.chunk.b==null)?2:1;if(chRound===1)S.chunk={};chSeq=chRound===1?chRandom():CH_B.join('');
+  const box=$('#chBox');box.textContent=chRound===1?chSeq:CH_B.join(' – ');$('#chStart').disabled=true;$('#chIn').value='';$('#chIn').disabled=true;$('#chOk').disabled=true;$('#chFb').textContent='';
+  let t=8;$('#chStart').textContent=`noch ${t} s`;const iv=setInterval(()=>{t--;$('#chStart').textContent=`noch ${t} s`;if(t<=0){clearInterval(iv);box.textContent='?';$('#chIn').disabled=false;$('#chOk').disabled=false;$('#chIn').focus()}},1000)};
+function chCheck(){const v=$('#chIn').value.toUpperCase().replace(/[^A-Z]/g,'');let n=0;for(let i=0;i<12;i++)if(v[i]===chSeq[i])n++;
+  S.chunk=S.chunk||{};S.chunk[chRound===1?'a':'b']=n;save();points();$('#chIn').disabled=true;$('#chOk').disabled=true;$('#chBox').textContent=chRound===1?chSeq:CH_B.join(' – ');
+  const fb=$('#chFb');fb.className='fb ok';fb.textContent=`${n} von 12 Buchstaben an der richtigen Stelle.`;
+  $('#chStart').disabled=false;$('#chStart').textContent=chRound===1?'Durchgang 2 starten':'Noch einmal von vorn';chResUI();
+  if(chRound===2)fb.textContent+=S.chunk.b>S.chunk.a?' Mit Päckchen ging es besser – wie erwartet!':' Interessant – vergleiche mit deinen Mitschülern.'}
+$('#chOk').onclick=chCheck;$('#chIn').addEventListener('keydown',e=>{if(e.key==='Enter')chCheck()});chResUI();
+if(S.chunk&&S.chunk.a!=null&&S.chunk.b==null)$('#chStart').textContent='Durchgang 2 starten';
+
+/* ---------- ③ Limbisches System ---------- */
+drawLimbic($('#startArt'),'e',null);
+let lMode='e',lSel=null,lPick=null;const LK=Object.keys(LIMB);
+function limbUI(){drawLimbic($('#limb'),lMode,lSel,S.limb);
+  $$('#limb .reg').forEach(p=>p.onclick=()=>{const k=p.dataset.l;
+    if(lMode==='e'){exv('limb');lSel=k;$('#limbInfo').innerHTML=`<span class="tag">limbisches System</span><h3>${LIMB[k][0]}</h3><p>${LIMB[k][4]}</p>`;limbUI();return}
+    const fb=$('#limbFb');if(!lPick){fb.className='fb bad';fb.textContent='Wähle zuerst einen Namen.';return}
+    if(lPick===k){track('limb',true);S.limb.push(k);save();points();fb.className='fb ok';fb.textContent=S.limb.length===LK.length?'✓ Alle Teile richtig beschriftet!':`Richtig! ${S.limb.length}/${LK.length}`;lPick=null}
+    else{track('limb',false,`„${LIMB[lPick][0]}“ auf ${LIMB[k][0]} gelegt`);fb.className='fb bad';fb.textContent=`Das ist nicht „${LIMB[lPick][0]}“. Schau im Entdecken-Modus nach.`}limbUI()});
+  $('#limbChips').innerHTML=LK.map(k=>`<button data-k="${k}" class="${S.limb.includes(k)?'ok':''} ${lPick===k?'on':''}" ${S.limb.includes(k)?'disabled':''}>${LIMB[k][0]}</button>`).join('');
+  $$('#limbChips button').forEach(b=>b.onclick=()=>{lPick=b.dataset.k;limbUI()})}
+$$('#limbMode button').forEach(b=>b.onclick=()=>{lMode=b.dataset.m;lSel=null;lPick=null;$$('#limbMode button').forEach(x=>x.classList.toggle('on',x===b));$('#limbInfo').hidden=lMode!=='e';$('#limbLab').hidden=lMode!=='b';limbUI()});
+$('#limbReset').onclick=()=>{S.limb=[];lPick=null;save();$('#limbFb').textContent='';limbUI();points()};limbUI();
+const MINI=[['Welche Aufgabe hat der Mandelkern?',['Er verknüpft Inhalte mit Gefühlen.','Er steuert das Gleichgewicht.','Er filtert Sinnesreize.'],0],
+ ['Ein Patient ohne Hippocampus …',['… kann sich an nichts mehr erinnern, auch nicht an seine Kindheit.','… kann sich keine neuen Erlebnisse und Fakten mehr merken.','… kann nicht mehr sprechen.'],1],
+ ['Welche Inhalte werden eher dauerhaft gespeichert?',['Inhalte, die mit positiven Gefühlen verknüpft sind','Inhalte, die man unter großer Angst lernt','Inhalte ohne jede Bedeutung für einen selbst'],0]];
+$('#mini3').innerHTML=MINI.map((m,i)=>`<div class="q"><b>${m[0]}</b><div class="opts">${m[1].map((o,j)=>`<label data-ml="${i}-${j}"><input type="radio" name="m${i}" value="${j}" ${S.mini[i]===j?'checked':''}>${o}</label>`).join('')}</div></div>`).join('');
+$$('#mini3 input').forEach(r=>r.onchange=()=>{S.mini[r.name.slice(1)]=+r.value;save()});
+$('#mini3Check').onclick=()=>{let ok=0;MINI.forEach((m,i)=>{m[1].forEach((o,j)=>{$(`[data-ml="${i}-${j}"]`).className=S.mini[i]===j?(j===m[2]?'ok':'bad'):''});ok+=S.mini[i]===m[2]});
+  track('mini',ok===3,MINI.map((m,i)=>S.mini[i]!==m[2]?`${m[0]} → ${S.mini[i]!=null?m[1][S.mini[i]]:'keine Antwort'}`:null).filter(Boolean).join('; '));
+  S.miniOk=ok;save();points();const fb=$('#mini3Fb');fb.className='fb '+(ok===3?'ok':'bad');fb.textContent=ok===3?'✓ Alles richtig!':`${ok} von 3 richtig.`};
+
+/* ---------- ④ Langzeitgedächtnis ---------- */
+const LT=['Wissensgedächtnis','episodisches Gedächtnis','perzeptuelles Gedächtnis','unbewusst: Bewegungsabläufe'];
+const LTM=[['Ben (Foto): „Das ist doch das Brandenburger Tor!“',2],['Ben (Foto): „Es steht in Berlin, der Hauptstadt Deutschlands.“',0],['Ben (Foto): „Da waren wir auf Klassenfahrt – es hat die ganze Zeit geregnet.“',1],
+ ['Mia fährt Fahrrad und unterhält sich dabei, ohne an das Treten zu denken.',3],['Am Telefon erkennt Jonas sofort die Stimme seiner Oma.',2],['Lea weiß, dass 7 · 8 = 56 ist.',0],['Tim erinnert sich an seinen zehnten Geburtstag im Freibad.',1],['Ida bindet ihre Schuhe, während sie redet.',3]];
+$('#ltm').innerHTML=LTM.map((s,i)=>`<div class="row" data-lr="${i}"><span>${s[0]}</span><select data-l="${i}"><option value="">– Teil wählen –</option>${LT.map((o,j)=>`<option value="${j}" ${S.ltm[i]===j?'selected':''}>${o}</option>`).join('')}</select></div>`).join('');
+$$('#ltm select').forEach(s=>s.onchange=()=>{S.ltm[s.dataset.l]=s.value===''?null:+s.value;save()});
+$('#ltmCheck').onclick=()=>{let ok=0;LTM.forEach((s,i)=>{const r=S.ltm[i]===s[1];ok+=r;$(`[data-lr="${i}"]`).className='row '+(r?'ok':'bad')});
+  track('ltm',ok===LTM.length,LTM.map((s,i)=>S.ltm[i]!==s[1]?`${s[0]} → ${S.ltm[i]!=null?LT[S.ltm[i]]:'leer'} (richtig: ${LT[s[1]]})`:null).filter(Boolean).join('; '));
+  S.ltmOk=ok;save();points();const fb=$('#ltmFb');fb.className='fb '+(ok===LTM.length?'ok':'bad');fb.textContent=ok===LTM.length?'✓ Alle Erinnerungen richtig sortiert!':`${ok} von ${LTM.length} richtig. Lies im Infotext nach.`};
+const PH=[['Einspeicherung','Neue Inhalte gelangen über das Arbeitsgedächtnis ins Langzeitgedächtnis.'],['Festigung','Durch Wiederholen und Verknüpfen werden die Inhalte gefestigt.'],['Ablagerung','Die Inhalte sind dauerhaft im Langzeitgedächtnis gespeichert.'],['Abruf','Die Inhalte werden ins Arbeitsgedächtnis geholt – und dabei neu eingespeichert.']];
+let phSh=shuffle([0,1,2,3]);
+function phaseUI(){$('#phase').innerHTML=phSh.map(i=>`<button data-o="${i}" ${S.phase.includes(i)?'disabled':''} style="text-align:left">${S.phase.includes(i)?(S.phase.indexOf(i)+1)+'. ':''}${PH[i][0]}</button>`).join('');
+  $$('#phase button').forEach(b=>b.onclick=()=>{const i=+b.dataset.o,k=S.phase.length,fb=$('#phaseFb');
+    if(i===k){track('phase',true);S.phase.push(i);save();points();fb.className='fb ok';fb.innerHTML=S.phase.length===4?'✓ Richtig! '+PH.map(p=>`<br><b>${p[0]}:</b> ${p[1]}`).join('')+'<br>Nach dem Abruf beginnt der Kreislauf von vorn: Neueinspeicherung.':`Richtig: ${PH[i][1]}`}
+    else{track('phase',false,`„${PH[i][0]}“ als Schritt ${k+1} gewählt`);fb.className='fb bad';fb.textContent=`„${PH[i][0]}“ ist noch nicht dran.`}phaseUI()})}
+$('#phaseReset').onclick=()=>{S.phase=[];phSh=shuffle(phSh);save();$('#phaseFb').textContent='';phaseUI();points()};phaseUI();
+
+/* ---------- ⑤ Einkaufsliste ---------- */
+const SH1=['Bananen','Brokkoli','Joghurt','Toast','Apfelsaft','Gurke','Quark','Brötchen','Kirschen','Eistee','Möhren','Frischkäse'];
+const SH2={Obst:['Birnen','Trauben','Kiwis'],Gemüse:['Tomaten','Spinat','Lauch'],Milchprodukte:['Mozzarella','Kefir','Pudding'],Getränke:['Limo','Kakao','Sprudel']};
+const SH2L=Object.values(SH2).flat();let shRound=0;
+function norm(s){return s.toLowerCase().replace(/ä/g,'a').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ß/g,'ss').replace(/[^a-z]/g,'')}
+function shopScore(list,txt){const toks=txt.split(/[\n,;]+/).map(norm).filter(t=>t.length>=3);return list.filter(it=>{const n=norm(it);return toks.some(t=>n.startsWith(t.slice(0,4))||t.startsWith(n.slice(0,4)))}).length}
+function shopRes(){const s=S.shop||{};if(s.a==null){$('#shopRes').innerHTML='<p class="small">Hier erscheint dein Vergleich, wenn du beide Listen geschafft hast.</p>';return}
+  $('#shopRes').innerHTML=`<div class="cmpbar"><span>Liste 1 (ungeordnet)</span><span class="bar"><i style="width:${s.a/12*100}%;background:var(--cor)"></i></span><b>${s.a}/12</b></div>`+(s.b!=null?`<div class="cmpbar"><span>Liste 2 (Kategorien)</span><span class="bar"><i style="width:${s.b/12*100}%;background:var(--blue)"></i></span><b>${s.b}/12</b></div>`:'')}
+$('#shopStart').onclick=()=>{shRound=(S.shop&&S.shop.a!=null&&S.shop.b==null)?2:1;if(shRound===1)S.shop={};save();
+  $('#shopBox').innerHTML=shRound===1?`<div class="wordgrid">${shuffle(SH1).map(w=>`<span>${w}</span>`).join('')}</div>`:`<div class="wordgrid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">${Object.entries(SH2).map(([c,l])=>`<div class="cat"><b>${c}</b>${l.join('<br>')}</div>`).join('')}</div>`;
+  $('#shopRecall').hidden=true;$('#shopFb').textContent='';$('#shopStart').disabled=true;let t=30;$('#shopT').textContent=`noch ${t} s`;
+  const iv=setInterval(()=>{t--;$('#shopT').textContent=`noch ${t} s`;if(t<=0){clearInterval(iv);$('#shopT').textContent='';$('#shopBox').innerHTML='<p><b>Liste ausgeblendet.</b> Schreibe jetzt alles auf, woran du dich erinnerst.</p>';$('#shopRecall').hidden=false;$('#shopIn').value='';$('#shopIn').focus()}},1000)};
+$('#shopOk').onclick=()=>{const n=shopScore(shRound===1?SH1:SH2L,$('#shopIn').value);S.shop=S.shop||{};S.shop[shRound===1?'a':'b']=n;save();points();$('#shopRecall').hidden=true;
+  const fb=$('#shopFb');fb.className='fb ok';fb.textContent=`Du hast ${n} von 12 Dingen behalten.`+(shRound===1?' Jetzt kommt Liste 2 – diesmal nach Kategorien geordnet.':'');
+  $('#shopStart').disabled=false;$('#shopStart').textContent=shRound===1?'Liste 2 starten':'Versuch wiederholen';shopRes();
+  if(shRound===2)$('#shopBox').innerHTML=`<p>${S.shop.b>S.shop.a?'Mit Kategorien hast du mehr behalten.':S.shop.b===S.shop.a?'Gleich viele – vergleicht die Ergebnisse in der Klasse.':'Diesmal war die ungeordnete Liste besser – vergleicht die Ergebnisse in der Klasse.'} Die Kategorien helfen als Hinweisreize beim Abrufen.</p>`}
+shopRes();if(S.shop&&S.shop.a!=null&&S.shop.b==null)$('#shopStart').textContent='Liste 2 starten';
+/* Sprinter */
+const EL=['Li','Be','B','C','N','O','F','Ne'];S.spr=S.spr||{e:'',res:null};
+{const ta=$('#sprEsel');ta.value=S.spr.e||'';ta.oninput=()=>{S.spr.e=ta.value;save();points()}}
+$('#sprGo').onclick=()=>{$('#sprTest').hidden=false;$('#sprIn').value='';$('#sprIn').focus()};
+$('#sprOk').onclick=()=>{const v=$('#sprIn').value.trim().split(/[\s,;]+/).filter(Boolean);let n=0;EL.forEach((e,i)=>{if((v[i]||'').toLowerCase()===e.toLowerCase())n++});
+  S.spr.res=n;track('spr',n===8,n===8?null:`${n}/8 Symbole richtig: ${v.join(' ')}`);save();points();const fb=$('#sprFb');fb.className='fb '+(n===8?'ok':'bad');
+  fb.textContent=n===8?'✓ Alle acht in der richtigen Reihenfolge – deine Eselsbrücke funktioniert!':`${n} von 8 an der richtigen Stelle. Richtig: ${EL.join(' ')}.`};
+function sprPts(){const s=S.spr||{};return ((s.e||'').trim().length>=15?4:0)+(s.res!=null?Math.round(s.res/8*6):0)}
+
+/* ---------- ⑥ Quiz ---------- */
+const Q=[['In welcher Reihenfolge durchlaufen Informationen das Gedächtnismodell?',['sensorisches Gedächtnis → Arbeitsgedächtnis → Langzeitgedächtnis','Arbeitsgedächtnis → sensorisches Gedächtnis → Langzeitgedächtnis','Langzeitgedächtnis → Arbeitsgedächtnis → sensorisches Gedächtnis','sensorisches Gedächtnis → Langzeitgedächtnis → Arbeitsgedächtnis'],0,'Zuerst nehmen die Sinnesorgane Reize auf.'],
+ ['Wie lange bleiben Informationen im sensorischen Gedächtnis?',['höchstens wenige Sekunden','einige Minuten','einige Stunden','lebenslang'],0,'Es heißt auch Ultrakurzzeitgedächtnis.'],
+ ['Wie viele Bedeutungseinheiten kann das Arbeitsgedächtnis etwa gleichzeitig halten?',['etwa 2','etwa 7','etwa 50','unbegrenzt viele'],1,'Denk an deinen Zahlenspannen-Versuch.'],
+ ['Wie kann man Informationen länger im Arbeitsgedächtnis halten?',['durch Wiederholen','durch schnelles Lesen','durch Weghören','gar nicht'],0,'Lea im Bus …'],
+ ['Welche Struktur ist an der Bildung neuer bewusster Langzeit-Erinnerungen beteiligt?',['Kleinhirn','Brücke','Hippocampus','Sehrinde'],2,'Sie hat die Form eines Seepferdchens.'],
+ ['Was leisten die Mandelkerne?',['Sie verknüpfen Inhalte mit Gefühlen.','Sie steuern die Atmung.','Sie filtern die Sinnesreize.','Sie steuern das Gleichgewicht.'],0,'Sie gehören zum limbischen System.'],
+ ['Warum behält man Erlebnisse mit starken positiven Gefühlen besonders gut?',['Weil das limbische System sie als bedeutsam bewertet.','Weil sie im sensorischen Gedächtnis bleiben.','Weil das Kleinhirn sie speichert.','Weil sie kürzer sind.'],0,'Bewertung von Bedeutsamkeit und Gefühlen.'],
+ ['Zu welchem Teil des Langzeitgedächtnisses gehört Fahrradfahren?',['Wissensgedächtnis','episodisches Gedächtnis','unbewusstes Gedächtnis für Bewegungsabläufe','sensorisches Gedächtnis'],2,'Du kannst es, ohne darüber nachzudenken.'],
+ ['Die Erinnerung an deinen ersten Schultag gehört zum …',['Wissensgedächtnis','episodischen Gedächtnis','perzeptuellen Gedächtnis','Arbeitsgedächtnis'],1,'Persönlich Erlebtes.'],
+ ['Was ist ein Hinweisreiz?',['Ein Reiz, der das Vergessen beschleunigt','Ein Merkmal, das das Abrufen erleichtert, z. B. eine Eselsbrücke','Ein Schmerzreiz','Eine Information im sensorischen Gedächtnis'],1,'Denk an die Einkaufsliste mit Kategorien.']];
+const NQ=Q.length,QST=[1,1,2,2,3,3,3,4,4,5];let qa={};
+function renderQuiz(show){$('#quiz').innerHTML=Q.map((q,i)=>`<div class="q"><b>${i+1}. ${q[0]}</b><div class="opts">${q[1].map((o,j)=>{let c='';if(show){if(j===q[2])c='ok';else if(qa[i]===j)c='bad'}
+  return `<label class="${c}"><input type="radio" name="q${i}" value="${j}" ${qa[i]===j?'checked':''} ${show?'disabled':''}>${o}</label>`}).join('')}</div>${show?'':`<button class="sec hint" data-h="${i}" style="margin-top:8px;min-height:36px;padding:4px 12px;font-size:14px">💡 Tipp</button><div class="small" id="h${i}"></div>`}</div>`).join('');
+  $$('.hint').forEach(h=>h.onclick=()=>{if(!S.first){S.hintQ[h.dataset.h]=1;save()}$('#h'+h.dataset.h).textContent=Q[h.dataset.h][3]});$$('#quiz input').forEach(r=>r.onchange=()=>{qa[r.name.slice(1)]=+r.value})}
+$('#quizCheck').onclick=()=>{if(Object.keys(qa).length<NQ){$('#quizFb').className='fb bad';$('#quizFb').textContent=`Beantworte bitte alle Fragen (${Object.keys(qa).length}/${NQ}).`;return}
+  const sc=Q.reduce((s,q,i)=>s+(qa[i]===q[2]),0);S.tries=(S.tries||0)+1;S.runs.push([sc,Date.now()]);if(!S.first)S.first={score:sc,answers:{...qa},at:new Date().toISOString()};save();points();
+  $('#quizFb').className='fb '+(sc>=8?'ok':'bad');$('#quizFb').textContent=`${sc} von ${NQ} richtig${S.tries>1?' (Übungsversuch – gewertet bleibt der erste)':''}.`;
+  renderQuiz(true);$('#quizCheck').hidden=true;$('#quizAgain').hidden=false;$('#toFb').hidden=false;go(6)};
+$('#quizAgain').onclick=()=>{qa={};renderQuiz(false);$('#quizFb').textContent='';$('#quizCheck').hidden=false;$('#quizAgain').hidden=true};renderQuiz(false);
+
+/* ---------- Auswertung ---------- */
+function areas(){const a=[];const pct=(x,n)=>n?Math.round(100*x/n):0;
+  const qd=st=>{if(!S.first)return null;const idx=QST.map((s,i)=>s===st?i:-1).filter(i=>i>=0);return [idx.filter(i=>S.first.answers[i]===Q[i][2]).length,idx.length]};
+  const add=(st,parts,tip,sub)=>{let got=0,max=0;const det=[];parts.forEach(([g,m,d])=>{got+=g;max+=m;det.push(d)});const q=qd(st);if(q){got+=q[0]/q[1]*2;max+=2;det.push(`Wissens-Check ${q[0]}/${q[1]}`)}a.push({st,got,max,det,tip,sub})};
+  add(1,[[(S.sortOk||0)/SORT.length,1,`Speicher zugeordnet ${S.sortOk||0}/${SORT.length}`],[(S.profOk||0)/6,1,`Steckbrief ${S.profOk||0}/6`],[S.done[1]?1:0,1,`Aufgabe Bus ${S.done[1]?'notiert':'fehlt'}`]],'Lies den Infotext zum Gedächtnismodell und tippe die Speicher im Modell an.',1);
+  add(2,[[S.span?1:0,1,S.span?`Zahlenspanne: ${S.span.best} Ziffern`:'Zahlenspanne fehlt'],[S.chunk&&S.chunk.b!=null?1:0,1,S.chunk&&S.chunk.b!=null?`Päckchen: ${S.chunk.a}/12 → ${S.chunk.b}/12`:'Päckchen-Versuch fehlt'],[S.done[2]?1:0,1,`Erklärung ${S.done[2]?'notiert':'fehlt'}`]],'Mache beide Selbstversuche und erkläre den Unterschied mit der Kapazität des Arbeitsgedächtnisses.',0);
+  add(3,[[S.limb.length/LK.length,1,`Limbisches System beschriftet ${S.limb.length}/${LK.length}`],[(S.miniOk||0)/3,1,`Kurzcheck ${S.miniOk||0}/3`],[S.done[3]?1:0,1,`Aufgabe ${S.done[3]?'notiert':'fehlt'}`]],'Wiederhole im Infotext die Aufgaben von Hippocampus und Mandelkern.',1);
+  add(4,[[(S.ltmOk||0)/LTM.length,1,`Erinnerungen sortiert ${S.ltmOk||0}/${LTM.length}`],[S.phase.length===4?1:0,1,`Phasen geordnet: ${S.phase.length===4?'ja':'nein'}`],[S.done[4]?1:0,1,`Aufgabe ${S.done[4]?'notiert':'fehlt'}`]],'Lies den Infotext zu den Teilen des Langzeitgedächtnisses und sortiere die Beispiele erneut.',1);
+  add(5,[[S.shop&&S.shop.b!=null?1:0,1,S.shop&&S.shop.b!=null?`Einkaufsliste: ${S.shop.a}/12 → ${S.shop.b}/12`:'Einkaufslisten-Versuch fehlt'],[S.done[5]?1:0,1,`Eselsbrücke ${S.done[5]?'notiert':'fehlt'}`]],'Mache den Einkaufslisten-Versuch und erfinde eine eigene Eselsbrücke.',0);
+  {const sp=sprPts();if(sp){const x=a[4];x.det.push(`Sprinteraufgabe ${sp}/10 Zusatzpunkte`);x.got=Math.min(x.max,x.got+sp/10)}}
+  a.forEach(x=>x.pct=pct(x.got,x.max));return a}
+const level=p=>p>=85?['sehr sicher','var(--ok)']:p>=65?['überwiegend sicher','#4f9f6a']:p>=40?['teilweise sicher','#e0a21b']:['noch unsicher','var(--bad)'];
+const overall=a=>{const g=a.reduce((s,x)=>s+x.got,0),m=a.reduce((s,x)=>s+x.max,0);return Math.round(100*g/m)};
+const verbal=p=>p>=85?'Du weißt sehr sicher, wie das Gedächtnis arbeitet, und kannst dieses Wissen auf dein eigenes Lernen anwenden.':p>=65?'Du kennst die wichtigsten Gedächtnisspeicher und ihre Eigenschaften. Festige noch einzelne Bereiche.':p>=40?'Du hast schon einige Grundlagen. Bearbeite die unten genannten Bereiche noch einmal gründlich.':'Du stehst noch am Anfang. Arbeite die Stationen der Reihe nach durch und lies jeweils zuerst den Infotext.';
+function renderFeedback(){const box=$('#fbBox'),a=areas(),p=overall(a),t=S.team||{};const strong=a.filter(x=>x.pct>=80),weak=a.filter(x=>x.pct<60);
+  const wrong=S.first?Q.map((q,i)=>[q,i]).filter(([q,i])=>S.first.answers[i]!==q[2]):[];
+  box.innerHTML=`<div class="fbsum"><div class="big">${p} %</div><div><b>${esc(t.team||'')}${t.klasse?' · Klasse '+esc(t.klasse):''}</b><br>${verbal(p)}<div class="small" style="margin-top:4px">${points()} Punkte · Rang: ${rank(points())}${S.first?` · Wissens-Check: ${S.first.score}/${NQ} (1. Versuch)`:' · Wissens-Check noch nicht bearbeitet'}</div></div></div>
+  <h3>Deine Selbstversuche</h3><div class="card">${S.span?`<p>Zahlenspanne: <b>${S.span.best} Ziffern</b></p>`:''}${S.chunk&&S.chunk.b!=null?`<p>Buchstaben ohne/mit Päckchen: <b>${S.chunk.a}/12 → ${S.chunk.b}/12</b></p>`:''}${S.shop&&S.shop.b!=null?`<p>Einkaufsliste ungeordnet/mit Kategorien: <b>${S.shop.a}/12 → ${S.shop.b}/12</b></p>`:''}${!S.span&&!(S.chunk&&S.chunk.b!=null)&&!(S.shop&&S.shop.b!=null)?'<p class="small">Noch keine Selbstversuche abgeschlossen.</p>':''}</div>
+  <h3>Rückmeldung zu den Stationen</h3>${a.map(x=>{const[l,c]=level(x.pct);return `<div class="fbrow"><div><h4>Station ${x.st} · ${SNAME[x.st]} – <span style="color:${c}">${l}</span></h4><p>${x.det.join(' · ')}</p>${x.pct<80?`<p style="color:var(--ink)">${x.tip}</p><button class="sec" data-jump="${x.st}" data-sub="${x.sub}">Zur Station ${x.st} →</button>`:''}</div><div><div class="pc">${x.pct} %</div><div class="bar"><i style="width:${x.pct}%;background:${c}"></i></div></div></div>`}).join('')}
+  <div class="fbcols"><div class="card"><h3 style="color:var(--ok)">Das kannst du schon gut</h3>${strong.length?`<ul>${strong.map(x=>`<li>${SNAME[x.st]}</li>`).join('')}</ul>`:'<p class="small">Noch kein Bereich mit 80 % oder mehr.</p>'}</div>
+   <div class="card"><h3 style="color:var(--bad)">Daran solltest du noch arbeiten</h3>${weak.length?`<ul>${weak.map(x=>`<li>${SNAME[x.st]}</li>`).join('')}</ul>`:'<p class="small">Kein Bereich unter 60 % – prima!</p>'}</div></div>
+  ${S.first?`<h3>Wissens-Check: Fragen zum Wiederholen</h3>${wrong.length?wrong.map(([q,i])=>`<div class="wrong"><b>${i+1}. ${q[0]}</b><br>Deine Antwort: ${S.first.answers[i]!=null?q[1][S.first.answers[i]]:'–'}<br>Richtig: <b>${q[1][q[2]]}</b> <span class="small">(Station ${QST[i]})</span></div>`).join(''):'<p>Alle Fragen richtig – hervorragend!</p>'}`:'<p class="small">Bearbeite den Wissens-Check, dann erscheint hier auch die Rückmeldung zu den einzelnen Fragen.</p>'}`;
+  box.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{S.sub[+b.dataset.jump]=+b.dataset.sub;go(+b.dataset.jump)})}
+
+/* ---------- Export, PDF ---------- */
+function nlHash(s){let a=0x811c9dc5;for(let i=0;i<s.length;i++){a^=s.charCodeAt(i);a=Math.imul(a,0x01000193)>>>0}return a.toString(36)}
+function exportData(){const a=areas(),t=S.team||{};
+  const d={v:1,app:'gedaechtnis',unit:'Einheit 3 · Gedächtnis',name:t.team||'',klasse:t.klasse||'',start:t.start||null,saved:new Date().toISOString(),overall:overall(a),points:points(),rank:rank(points()),
+   areas:a.map(x=>({st:x.st,name:SNAME[x.st],pct:x.pct,det:x.det})),done:[1,2,3,4,5].map(k=>!!S.done[k]),notes:[1,2,3,4,5].map(k=>S.notes[k]||''),noteQ:NOTEQ,stepNames:STEPS,film:[],
+   tasks:{sort:[S.sortOk??null,SORT.length],prof:[S.profOk??null,6],limb:[S.limb.length,LK.length],mini:[S.miniOk??null,3],ltm:[S.ltmOk??null,LTM.length],phase:[S.phase.length,4],spr:[S.spr.res??null,8]},taskNames:TASKN,
+   spr:{c:S.spr.e||'',pts:sprPts(),hint:0},cases:[],
+   extra:[['Zahlenspanne',S.span?`${S.span.best} Ziffern`:'nicht bearbeitet'],['Buchstaben ohne / mit Päckchen',S.chunk&&S.chunk.a!=null?`${S.chunk.a}/12 → ${S.chunk.b??'–'}/12`:'nicht bearbeitet'],['Einkaufsliste ungeordnet / Kategorien',S.shop&&S.shop.a!=null?`${S.shop.a}/12 → ${S.shop.b??'–'}/12`:'nicht bearbeitet'],['Sprinter Elemente',S.spr.res!=null?`${S.spr.res}/8 Symbole`:'nicht bearbeitet']],
+   quiz:S.first?{score:S.first.score,n:NQ,at:S.first.at,items:Q.map((q,i)=>{const an=S.first.answers[i];return {i,q:q[0],given:an!=null?q[1][an]:null,correct:q[1][q[2]],ok:an===q[2],st:QST[i],hint:!!S.hintQ[i]}})}:null,
+   tries:S.tries||0,runs:S.runs.map(r=>r[0]),log:S.log,err:S.err.slice(-150).map(e=>[e[0],e[1]]),time:S.time,ex:S.ex};
+  const js=JSON.stringify(d);return {js,h:nlHash('NL|'+js)}}
+const utf8hex=s=>[...new TextEncoder().encode(s)].map(b=>b.toString(16).padStart(2,'0')).join('');
+function exportCode(){const {js,h}=exportData();const b=new TextEncoder().encode(JSON.stringify({d:JSON.parse(js),h}));let s='';b.forEach(x=>s+=String.fromCharCode(x));return 'NL1:'+btoa(s)}
+const fmtMin=s=>s>=60?Math.round(s/60)+' min':(s?'< 1 min':'–');
+function sheetPDF(){const d=PDFW.Doc();const t=S.team||{team:'–',klasse:'–'};const a=areas(),p=overall(a);const date=new Date().toLocaleDateString('de-DE');
+  const LC=x=>x>=85?'#1d7a45':x>=65?'#4f9f6a':x>=40?'#d18e0c':'#b3261e';
+  d.rect(0,d.H-92,d.W,92,'#5b4bb0');d.text(d.M,d.H-50,'GedächtnisLabor – Rückmeldung',22,true,'#ffffff');d.text(d.M,d.H-72,'Lernen und Gedächtnis · Biologie Klasse 9 · Einheit 3 · Win',11,false,'#e4e0fa');d.y=d.H-124;
+  d.para(`Name: ${t.team}      Klasse: ${t.klasse||'–'}      Datum: ${date}`,{size:12,bold:true,gap:10});
+  d.need(80);let top=d.y;d.rect(d.M,top-70,d.W-2*d.M,66,'#ece9fa');d.text(d.M+16,top-46,p+' %',28,true,'#5b4bb0');
+  PDFW.wrap(verbal(p),10.5,false,d.W-2*d.M-140).forEach((l,i)=>d.text(d.M+120,top-24-i*14,l,10.5,false,'#141821'));d.y=top-84;
+  d.para(`${points()} Punkte · Rang: ${rank(points())} · ${S.first?`Wissens-Check (1. Versuch): ${S.first.score} von ${NQ} richtig`:'Wissens-Check noch nicht bearbeitet'}`,{size:10,col:'#555555',gap:8});
+  d.h('Deine Selbstversuche',15,'#5b4bb0');exportData();const ex=JSON.parse(exportData().js).extra;ex.forEach(([k,v])=>d.para(`${k}: ${v}`,{size:10.5,gap:2}));
+  d.h('Rückmeldung zu den Stationen',15,'#5b4bb0');
+  a.forEach(x=>{d.need(70);d.para(`Station ${x.st} · ${SNAME[x.st]} – ${level(x.pct)[0]}`,{size:12,bold:true,gap:2});const by=d.y-10;d.rect(d.M,by,220,7,'#e2e6ea');d.rect(d.M,by,220*x.pct/100,7,LC(x.pct));d.text(d.M+230,by,x.pct+' %',10,true,'#141821');d.y=by-6;
+    d.para(x.det.join(' · '),{size:10,col:'#555555',gap:2});if(x.pct<80)d.para('Tipp: '+x.tip,{size:10,gap:2});d.space(8)});
+  d.h('Wissens-Check',15,'#5b4bb0');if(!S.first)d.para('Noch nicht bearbeitet.',{size:10,col:'#555555'});
+  else Q.forEach((q,i)=>{const an=S.first.answers[i],ok=an===q[2];d.need(48);d.para(`${i+1}. ${q[0]}`,{size:10.5,bold:true,gap:1});d.para(`Deine Antwort: ${an!=null?q[1][an]:'–'}  (${ok?'richtig':'falsch'})`,{size:10,col:ok?'#1d7a45':'#b3261e',indent:12,gap:1});if(!ok)d.para(`Richtig: ${q[1][q[2]]}`,{size:10,indent:12,gap:1});d.space(4)});
+  d.h('Deine Notizen',15,'#5b4bb0');NOTEQ.forEach((n,i)=>{d.para(n,{size:10,bold:true,gap:1});d.para(S.notes[i+1]||'–',{size:10,indent:12,gap:6})});
+  if(S.spr.e){d.para('Sprinter – Eselsbrücke für die 2. Periode',{size:10,bold:true,gap:1});d.para(S.spr.e,{size:10,indent:12,gap:6})}
+  d.newPage();d.y=d.H-50;d.h('Arbeitsprotokoll (für die Lehrkraft)',15,'#5b4bb0');d.para('Automatisch erfasst. Arbeitszeit zählt nur, wenn in der App gearbeitet wurde.',{size:9.5,col:'#555555',gap:8});
+  d.para(`Aktive Arbeitszeit gesamt: ${fmtMin(Object.values(S.time).reduce((a,b)=>a+b,0))}`,{size:11,bold:true,gap:3});STEPS.forEach((s,i)=>{if(S.time[i])d.para(`${s}: ${fmtMin(S.time[i])}`,{size:10,indent:12,gap:1})});d.space(8);
+  d.para('Aufgaben: richtig gelöste Schritte / Fehlversuche',{size:11,bold:true,gap:3});Object.entries(TASKN).forEach(([k,n])=>{const l=S.log[k];if(l)d.para(`${n}: ${l[0]} richtig · ${l[1]} Fehlversuche`,{size:10,indent:12,gap:1})});
+  if(S.err.length){d.space(6);d.para('Letzte Fehler',{size:11,bold:true,gap:3});S.err.slice(-25).forEach(e=>d.para(`${TASKN[e[0]]||e[0]}: ${e[1]}`,{size:9.5,indent:12,gap:1}))}
+  d.newPage();d.text(d.M,d.H-60,'Platz für eigene Notizen',16,true,'#5b4bb0');for(let yy=d.H-100;yy>70;yy-=26)d.line(d.M,yy,d.W-d.M,yy,'#d4d0e8',.6);
+  const e=exportData();d.meta={hex:utf8hex(e.js),h:e.h};return d}
+
+async function packCode(js,h){const raw=new TextEncoder().encode(JSON.stringify({d:JSON.parse(js),h}));
+  try{const cs=new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'));const buf=new Uint8Array(await new Response(cs).arrayBuffer());let s='';buf.forEach(x=>s+=String.fromCharCode(x));return 'Z'+btoa(s)}
+  catch(e){let s='';raw.forEach(x=>s+=String.fromCharCode(x));return 'P'+btoa(s)}}
+function codePage(d,code,col){d.newPage();d.y=d.H-50;d.h('Datenseite für die Lehrkraft',13,col);
+  d.para('Bitte nicht bearbeiten. Mit dieser Seite kann die Lehrkraft-Auswertung deine Ergebnisse auch dann einlesen, wenn die PDF über Goodnotes hochgeladen wurde.',{size:8.5,col:'#666666',gap:6});
+  const n=120;for(let i=0;i*n<code.length;i++){if(d.y<70){d.newPage();d.y=d.H-50}d.y-=8.2;d.text(d.M,d.y,'NLC'+String(i).padStart(3,'0')+':'+code.slice(i*n,(i+1)*n),6,false,'#555555')}}
+async function pdfBytes(){const d=sheetPDF();const e=exportData();const code=await packCode(e.js,e.h);codePage(d,code,'#5b4bb0');return d.bytes()}
+async function dlPDF(name,msgEl,okMsg){let bytes;try{bytes=await pdfBytes()}catch(e){msgEl.textContent='Die PDF konnte nicht erstellt werden.';return}
+  let dl=null;try{dl=window.claude?await window.claude.use('downloads'):null}catch(e){}
+  if(dl){try{await dl.save({filename:name,data:bytes});msgEl.textContent=okMsg}catch(e){msgEl.textContent=e&&e.code==='declined'?'Speichern abgebrochen.':'Speichern ist hier nicht möglich.'}return}
+  try{const url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));const aa=document.createElement('a');aa.href=url;aa.download=name;document.body.appendChild(aa);aa.click();aa.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);msgEl.textContent=okMsg}catch(e){msgEl.textContent='Speichern ist hier nicht möglich.'}}
+const fname=k=>`GedaechtnisLabor_${k}_${(S.team?.klasse||'')}_${(S.team?.team||'Name')}.pdf`.replace(/[^\wäöüÄÖÜß.-]+/g,'_');
+$('#saveRes').onclick=()=>dlPDF(fname('Rueckmeldung'),$('#saveMsg'),'Gespeichert. Öffne die PDF jetzt in Goodnotes und lade sie danach in die Nextcloud (Ordner „Rückgabe“).');
+$('#abgBtn').onclick=()=>dlPDF(fname('Abgabe'),$('#abgMsg'),'Gespeichert. Lade die Datei jetzt in deinen Nextcloud-Ordner „Rückgabe“ hoch.');
+$('#abgCodeBtn').onclick=()=>{const box=$('#abgCode');box.hidden=false;const ta=box.querySelector('textarea');ta.value=exportCode();ta.select();const b=box.querySelector('button');b.onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);b.textContent='Kopiert ✓'}catch(e){ta.select();b.textContent='Markiert – jetzt kopieren'}}};
+
+/* ---------- Start ---------- */
+if(S.first){qa={...S.first.answers};renderQuiz(true);$('#quizCheck').hidden=true;$('#quizAgain').hidden=false;$('#toFb').hidden=false;$('#quizFb').className='fb ok';$('#quizFb').textContent=`Gewertet: ${S.first.score} von ${NQ}.`}
+$('#overview').innerHTML=STEPS.slice(1).map((s,i)=>`<li><span class="t">${SYM[i+1]}</span><span><b>${s}</b> – ${['Drei Speicher: sensorisches Gedächtnis, Arbeitsgedächtnis, Langzeitgedächtnis','Selbstversuche: Zahlenspanne und Päckchen packen','Limbisches System: Hippocampus und Mandelkern','Arten der Erinnerung, Einspeichern und Abrufen','Selbstversuch Einkaufsliste, Eselsbrücken, Sprinteraufgabe','10 Fragen mit Tipps – es zählt der erste Versuch','Rückmeldung, PDF für Goodnotes und Abgabe'][i]}</span></li>`).join('');
+$('#startBtn').onclick=()=>go(1);$('#toFb').onclick=()=>go(7);
+let rArm=false;$('#resetAll2').onclick=()=>{const b=$('#resetAll2');if(!rArm){rArm=true;b.textContent='Wirklich alles löschen? Nochmal tippen';setTimeout(()=>{rArm=false;b.textContent='Alles zurücksetzen'},4000);return}try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
+$('#helpBtn').onclick=()=>{$('#help').hidden=false};$('#helpX').onclick=()=>{$('#help').hidden=true};$('#help').onclick=e=>{if(e.target.id==='help')$('#help').hidden=true};
+if(!S.team)$('#login').hidden=false;
+go(S.step??0);
+}
+
+</script>
+<a href="/" style="position:fixed;left:12px;bottom:12px;z-index:50;background:rgba(20,24,33,.82);color:#fff;font:700 14px Atkinson Hyperlegible,system-ui,sans-serif;text-decoration:none;border-radius:99px;padding:8px 14px">⌂ Übersicht</a><script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}))</script></body>
+</html>

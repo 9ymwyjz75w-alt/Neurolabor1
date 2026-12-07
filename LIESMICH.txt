@@ -1,0 +1,14 @@
+Gehirn und Gedächtnis – Biologie Klasse 9 (Win) – Paket für Vercel
+==================================================================
+Inhalt: Startseite (index.html), NeuroLabor, NeuroTraining, GedächtnisLabor,
+iPad-Web-App (manifest, Icons) und Offline-Speicher (sw.js).
+
+Hochladen (eine der beiden Möglichkeiten):
+A) Mit GitHub (wie bei MikroWelt):
+   1. Neues Repository anlegen, den INHALT dieses Ordners hochladen (index.html muss oben liegen).
+   2. vercel.com → Add New → Project → Repository importieren → Framework: "Other" → Deploy.
+B) Ohne GitHub, mit dem Terminal:
+   Im Ordner "npx vercel --prod" ausführen und den Fragen folgen.
+
+Adressen danach:  /  (Übersicht)   /neurolabor   /neurotraining   /gedaechtnislabor
+Änderungen: Dateien ersetzen und erneut hochladen bzw. committen – Vercel veröffentlicht automatisch.
